@@ -76,6 +76,10 @@ function CHE:init()
         if not ok then
             print("Failed to set dark mode for window.")
         end
+        local ok = WINDOW.setCaptionColor(128, 0, 128)
+        if not ok then
+            print("Failed to set caption color for window.")
+        end
     end
     NOTIFICATIONS = require("engine.modules.notifications")
     if type(NOTIFICATIONS) ~= "table" then NOTIFICATIONS = nil end

@@ -1,24 +1,37 @@
 local ffi = require("ffi")
 local ffiADV = require("ffi")
-local user32, advapi32
+local ffiDWM = require("ffi")
+local user32, advapi32, dwmapi
 local module = {}
 local okay = true
 
-if love.system.getOS() ~= "Windows" then
-    return false
-end
+local success, err
 
-local success, err = pcall(function()
+success, err = pcall(function()
     user32 = ffi.load("user32.dll")
-end)
-
-local success, err = pcall(function()
-    advapi32 = ffiADV.load("advapi32.dll")
 end)
 
 if not success then
     print("Failed to load user32.dll:", err)
-    okay = false
+    return
+end
+
+success, err = pcall(function()
+    advapi32 = ffi.load("advapi32.dll")
+end)
+
+if not success then
+    print("Failed to load advapi32.dll:", err)
+    return
+end
+
+success, err = pcall(function()
+    dwmapi = ffi.load("dwmapi.dll")
+end)
+
+if not success then
+    print("Failed to load dwmapi.dll:", err)
+    return
 end
 
 if not okay then return end
@@ -68,6 +81,14 @@ LONG RegQueryValueExA(
 LONG RegCloseKey(HKEY hKey);
 ]]
 
+ffiDWM.cdef[[
+typedef void* HWND;
+typedef unsigned long DWORD;
+typedef int BOOL;
+
+BOOL DwmSetWindowAttribute(HWND hwnd, DWORD dwAttribute, const void* pvAttribute, DWORD cbAttribute);
+]]
+
 local WCA_USEDARKMODECOLORS = 26
 local ffi_TRUE = ffi.new("int[1]", 1)
 local ffi_FALSE = ffi.new("int[1]", 0)
@@ -78,6 +99,8 @@ local HKEY_CURRENT_USER = ffi.cast("void*", 0x80000001)
 local KEY_QUERY_VALUE = 0x0001
 local SUBKEY = "Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize"
 local VALUE_NAME = "AppsUseLightTheme"
+
+local DWMWA_CAPTION_COLOR = 35
 
 local function getWindowHandle()
     if hwndCache ~= nil then return hwndCache end
@@ -114,6 +137,40 @@ function module.setDarkMode(enable)
 
     if not ok then
         print("windowDarkMode: Failed to set dark mode:", err)
+        return false
+    end
+
+    return true
+end
+
+local function RGB(r, g, b)
+    return bit.bor(
+        r,
+        bit.lshift(g, 8),
+        bit.lshift(b, 16)
+    )
+end
+
+function module.setCaptionColor(r, g, b)
+    local hwnd = getWindowHandle()
+    if hwnd == nil then
+        print("setCaptionColor: HWND not found")
+        return false
+    end
+
+    local color = ffi.new("DWORD[1]", RGB(r, g, b))
+
+    local ok, result = pcall(function()
+        return dwmapi.DwmSetWindowAttribute(hwnd, DWMWA_CAPTION_COLOR, color, ffi.sizeof("DWORD"))
+    end)
+
+    if not ok then
+        print("setCaptionColor: Failed to set caption color:", result)
+        return false
+    end
+
+    if result ~= 0 then
+        print("setCaptionColor: DwmSetWindowAttribute failed with HRESULT:", result)
         return false
     end
 

@@ -21,11 +21,13 @@ function preloadState:enter()
     States.menu.titleScreen.setUpThoseLinesThatIHate(self, 10)
     States.menu.titleScreen.setUpThoseWavesThatIHate(self, 4)
     States.menu.titleScreen.setUpThoseBubblesThatIHate(self, 20)
-              
-    self.images = {
-        ["H"] = {image = SkinHandler:getImage("Menu", "H"), sizeX  = 1, sizeY = 1, x = 0, y = 0},
-        ["logo"] = {image = SkinHandler:getImage("Menu", "Main Logo"), sizeX  = 1, sizeY = 1, x = 0, y = 0},
-    }
+    
+        self.images = {
+            ["H"] = {image = SkinHandler:getImage("Menu", "H"), sizeX  = 1, sizeY = 1, x = 0, y = 0},
+            ["logo"] = {image = SkinHandler:getImage("Menu", "Main Logo"), sizeX  = 1, sizeY = 1, x = 0, y = 0},
+            ["logo fill"] = {image = SkinHandler:getImage("Menu", "Main Logo Fill"), sizeX = 1, sizeY = 1, x = 0, y = 0},
+            ["logo line"] = {image = SkinHandler:getImage("Menu", "Main Logo Line"), sizeX = 1, sizeY = 1, x = 0, y = 0},
+        }
 
     self.throbbert = throbbert({{1,1,1,1}, {1,1,1,1}, {1,1,1,1}})
     if not self.debug then  end

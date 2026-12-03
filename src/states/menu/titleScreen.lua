@@ -156,6 +156,8 @@ function titleScreen:enter(from, resetItems, fadeIn)
         self.images = {
             ["H"] = {image = SkinHandler:getImage("Menu", "H"), sizeX  = 1, sizeY = 1, x = 0, y = 0},
             ["logo"] = {image = SkinHandler:getImage("Menu", "Main Logo"), sizeX  = 1, sizeY = 1, x = 0, y = 0},
+            ["logo fill"] = {image = SkinHandler:getImage("Menu", "Main Logo Fill"), sizeX = 1, sizeY = 1, x = 0, y = 0},
+            ["logo line"] = {image = SkinHandler:getImage("Menu", "Main Logo Line"), sizeX = 1, sizeY = 1, x = 0, y = 0},
         }
     end
 
@@ -305,7 +307,7 @@ function titleScreen:setupSocialButtons()
     self.socialButtons = {}
         for i, Social in ipairs(self.socials) do
         local width, height = 100,100
-        local spacing = 10
+        local spacing = 20
 
         local x = self.socialsX + ((width+spacing)*i)
         local y = self.socialsY
@@ -439,7 +441,7 @@ end
 
 local function sortByScale(a,b)
     --[[ return a.scale < b.scale ]]
-    return a.scales[1].scale > b.scales[1].scale
+    return a.scales[1].scale < b.scales[1].scale
 end
 
 function titleScreen:update(dt)
@@ -638,16 +640,28 @@ function titleScreen:draw()
 end
 
 function titleScreen:drawLogo()
-    -- logo variables 
-    local fullLogo = self.images["logo"].image
 
-    local fullLogoSizeX, fullLogoSizeY, fullLogoX, fullLogoY = 0.3 + (self.logoBeatSizeIncrease or 0),0.3 + (self.logoBeatSizeIncrease or 0), baseScreenRatio.x/2, baseScreenRatio.y/2
+
+
+    --logo fill
+    local fullLogoFill = self.images["logo fill"].image
+
+    local fullLogoFillSizeX, fullLogoFillSizeY, fullLogoFillX, fullLogoFillY = 0.3 + (self.logoBeatSizeIncrease or 0),0.3 + (self.logoBeatSizeIncrease or 0), baseScreenRatio.x/2, baseScreenRatio.y/2
     ---@diagnostic disable-next-line: need-check-nil
-    local fullLogoCenterX, fullLogoCenterY = fullLogo:getWidth()/2, fullLogo:getHeight()/2
+    local fullLogoFillCenterX, fullLogoFillCenterY = fullLogoFill:getWidth()/2, fullLogoFill:getHeight()/2
 
-    love.graphics.draw(fullLogo, baseScreenRatio.x/2, baseScreenRatio.y/2-350, 0, fullLogoSizeX, fullLogoSizeY, fullLogoCenterX, fullLogoCenterY)
+    love.graphics.draw(fullLogoFill, baseScreenRatio.x/2, baseScreenRatio.y/2-350, 0, fullLogoFillSizeX, fullLogoFillSizeY, fullLogoFillCenterX, fullLogoFillCenterY)
 
-    --self.coolFuckingRectangle:draw()
+        -- logo line shit
+    -- logo variables 
+    local fullLogoLine = self.images["logo line"].image
+
+    local fullLogoLineSizeX, fullLogoLineSizeY, fullLogoLineX, fullLogoLineY = 0.3 + (self.logoBeatSizeIncrease or 0),0.3 + (self.logoBeatSizeIncrease or 0), baseScreenRatio.x/2, baseScreenRatio.y/2
+    ---@diagnostic disable-next-line: need-check-nil
+    local fullLogoLineCenterX, fullLogoLineCenterY = fullLogoLine:getWidth()/2, fullLogoLine:getHeight()/2
+
+    love.graphics.draw(fullLogoLine, baseScreenRatio.x/2, baseScreenRatio.y/2-350, 0, fullLogoLineSizeX, fullLogoLineSizeY, fullLogoLineCenterX, fullLogoLineCenterY)
+
 end
 
 return titleScreen

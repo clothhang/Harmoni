@@ -190,6 +190,8 @@ Skin = {   -- i need to remove lots of these tbh..
 
     Menu = {
         ["Main Logo"] = newImage("MENU/main logo.png"),
+        ["Main Logo Line"] = newImage("MENU/main logo line.png"),
+        ["Main Logo Fill"] = newImage("MENU/main logo fill.png"),
         ["H"] = newImage("MENU/H.png"),
         ["Icon Logo"] = newImage("MENU/logoH.png"),
         ["Loading Spinner"] = newImage("MENU/logoH.png"),

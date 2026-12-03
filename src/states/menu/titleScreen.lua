@@ -37,6 +37,9 @@ function titleScreen:enter(from, resetItems, fadeIn)
     self.selectedSong = 1
     self.currentSongInfo = {}
 
+    self.logoShader = love.graphics.newShader("shaders/logo-effect.glsl")
+    self.logoShader:send("iResolution", {self.images["logo fill"].image:getWidth(), self.images["logo fill"].image:getHeight(), 0})
+
     GlobalNotificationsHandler:addNotification("Test error", "error")
     GlobalNotificationsHandler:addNotification("Test warning", "warning")
     GlobalNotificationsHandler:addNotification("Test info", "info")
@@ -449,7 +452,7 @@ function titleScreen:update(dt)
     self.UItrail:update(dt)
     fade = math.min(fade + dt*5, 1)
     self.bpmHandler:update(dt)
-
+    self.logoShader:send("iTime", love.timer.getTime())
 
 
     --[[
@@ -650,7 +653,9 @@ function titleScreen:drawLogo()
     ---@diagnostic disable-next-line: need-check-nil
     local fullLogoFillCenterX, fullLogoFillCenterY = fullLogoFill:getWidth()/2, fullLogoFill:getHeight()/2
 
+    love.graphics.setShader(self.logoShader)
     love.graphics.draw(fullLogoFill, baseScreenRatio.x/2, baseScreenRatio.y/2-350, 0, fullLogoFillSizeX, fullLogoFillSizeY, fullLogoFillCenterX, fullLogoFillCenterY)
+    love.graphics.setShader()
 
         -- logo line shit
     -- logo variables 

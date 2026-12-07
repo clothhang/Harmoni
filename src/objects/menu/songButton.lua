@@ -70,6 +70,7 @@ function menuSongButton:new(instance, width, height, x, y, name, artist, charter
 
     self.borderHoverAlpha = 0
     self.hovered = false
+    self.grayscaleAlpha = 1
 
     self.canvas = nil
     self.cacheDirty = true
@@ -114,6 +115,8 @@ function menuSongButton:rebuildCache(newCanvas)
         self.canvas = love.graphics.newCanvas(self.width, self.height)
     end
 
+    local isHighlighted = self.hovered or self.selected
+    local displayColor = isHighlighted and self.color or (self.grayscaleAverageColor or self.color)
     local lastCanvas = love.graphics.getCanvas()
     love.graphics.setCanvas({self.canvas, stencil=true})
         love.graphics.clear(0,0,0,0)
@@ -127,28 +130,20 @@ function menuSongButton:rebuildCache(newCanvas)
         love.graphics.stencil(stencilShape, "replace", 1)
         love.graphics.setStencilTest("greater", 0)
 
-        if self.imageLoaded and self.image and not dontShowBG then
-            local imageScale = self.width / self.image:getWidth()
-            local imageDrawY = y - (self.image:getHeight() * imageScale) / 2
-
-            love.graphics.setColor(1,1,1)
-            love.graphics.draw(self.image, x, imageDrawY, 0, imageScale, imageScale)
-        end
-
-        love.graphics.setColor(self.color)
+        love.graphics.setColor(displayColor)
         love.graphics.rectangle("fill", x, y, self.width / 7, self.height)
 
         drawGradientRect(
             x + self.width / 7, y,
             self.width, self.height,
-            {self.color[1], self.color[2], self.color[3], 1},
-            {self.color[1], self.color[2], self.color[3], 0},
+            {displayColor[1], displayColor[2], displayColor[3], 1},
+            {displayColor[1], displayColor[2], displayColor[3], 0},
             false
         )
 
         love.graphics.setStencilTest()
 
-        local textColor = getTextColor(self.color[1], self.color[2], self.color[3])
+        local textColor = getTextColor(displayColor[1], displayColor[2], displayColor[3])
 
         love.graphics.setFont(self.fontLarge)
         love.graphics.setColor(textColor)
@@ -178,7 +173,17 @@ end
 
 
 function menuSongButton:update(dt)
+    local wasHovered = self.hovered
+    local wasSelected = self.selected
     self.hovered = mouseOver(self)
+    if wasHovered ~= self.hovered or wasSelected ~= self.selected then
+        self.cacheDirty = true
+    end
+    if self.hovered or self.selected then
+        self.grayscaleAlpha = 0
+    else
+        self.grayscaleAlpha = math.min(self.grayscaleAlpha + dt * 5, 1)
+    end
     menuSongButton.total.updating = menuSongButton.total.updating + 1
 end
 
@@ -196,6 +201,25 @@ function menuSongButton:draw()
 
     if self.cacheDirty or not self.canvas then
         self:rebuildCache()
+    end
+
+    if self.imageLoaded and self.image and not dontShowBG then
+        local imageScale = self.width / self.image:getWidth()
+        local imageDrawY = self.y - (self.image:getHeight() * imageScale) / 2
+
+        local function stencilShape()
+            love.graphics.rectangle("fill", self.x, self.y, self.width - self.sizeXOffset, self.height - self.sizeYOffset, self.cornerRadius, self.cornerRadius)
+        end
+
+        love.graphics.stencil(stencilShape, "replace", 1)
+        love.graphics.setStencilTest("greater", 0)
+        if self.grayscaledImage then
+            love.graphics.setColor(1, 1, 1)
+            love.graphics.draw(self.grayscaledImage, self.x, imageDrawY, 0, imageScale, imageScale)
+        end
+        love.graphics.setColor(1, 1, 1, self.grayscaledImage and (1 - self.grayscaleAlpha) or 1)
+        love.graphics.draw(self.image, self.x, imageDrawY, 0, imageScale, imageScale)
+        love.graphics.setStencilTest()
     end
 
     love.graphics.setColor(1,1,1)
@@ -216,20 +240,26 @@ function menuSongButton:draw()
 
         local gradientWidth = self.width
         local gradientX = self.x + (remappedX * self.width) - (gradientWidth / 2)
+        local hoverColor = (self.hovered or self.selected) and self.color or (self.grayscaleAverageColor or self.color)
 
         drawMultiGradientRect(
             gradientX, self.y,
             gradientWidth, self.height,
             {
-                {self.color[1]*0.75, self.color[2]*0.75, self.color[3]*0.75, 0},
-                {self.color[1]*0.75, self.color[2]*0.75, self.color[3]*0.75, 1},
-                {self.color[1]*0.75, self.color[2]*0.75, self.color[3]*0.75, 0}
+                {hoverColor[1]*0.75, hoverColor[2]*0.75, hoverColor[3]*0.75, 0},
+                {hoverColor[1]*0.75, hoverColor[2]*0.75, hoverColor[3]*0.75, 1},
+                {hoverColor[1]*0.75, hoverColor[2]*0.75, hoverColor[3]*0.75, 0}
             }
         )
 
         self.borderHoverAlpha = math.min(self.borderHoverAlpha + 10 * love.timer.getDelta(), 1)
     else
         self.borderHoverAlpha = math.max(self.borderHoverAlpha - 10 * love.timer.getDelta(), 0)
+    end
+
+    if not (self.hovered or self.selected) then
+        love.graphics.setColor(0, 0, 0, 0.5 * self.grayscaleAlpha)
+        love.graphics.rectangle("fill", self.x, self.y, self.width - self.sizeXOffset, self.height - self.sizeYOffset, self.cornerRadius, self.cornerRadius)
     end
 
     love.graphics.setStencilTest()

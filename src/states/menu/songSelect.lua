@@ -145,6 +145,21 @@ local function getAverageColor(imageData)
     return {r, g, b}
 end
 
+local function createGrayscale(imageData)
+    local width, height = imageData:getDimensions()
+    local grayscaleImageData = love.image.newImageData(width, height)
+
+    for y = 0, height - 1 do
+        for x = 0, width - 1 do
+            local r, g, b, a = imageData:getPixel(x, y)
+            local gray = (r + g + b) / 3
+            grayscaleImageData:setPixel(x, y, gray, gray, gray, a)
+        end
+    end
+
+    return grayscaleImageData
+end
+
 local avg = {0, 0, 0}
 
 local path, image
@@ -175,7 +190,9 @@ while true do
     outChannel:push({
         path = path,
         image = image,
-        averageColor = avg
+        grayscaled = (type(image) ~= "string" and createGrayscale(image)) or nil,
+        averageColor = avg,
+        grayscaleAverageColor = (type(image) ~= "string" and getAverageColor(createGrayscale(image))) or nil
     })
     
     loaded = true
@@ -249,6 +266,12 @@ end
         end
 
         hoveredSong = baseScreenRatio.y / 2 - (selectedSong * (songButtonHeight + songButtonSpacing) - songButtonSpacing / 2)
+    end
+
+    for i, button in ipairs(songButtons) do
+        button.selected = i == selectedSong
+        button.grayscaleAlpha = button.selected and 0 or 1
+        button.cacheDirty = true
     end
 end
 
@@ -348,6 +371,7 @@ function songSelect:clearBanners()
             goto continue
         end
         SongButton.image = nil
+        SongButton.grayscaledImage = nil
         SongButton.imageLoaded = false
         SongButton.color = {1, 1, 1}
 
@@ -439,7 +463,7 @@ function songSelect:loadSongs()
             end
         end
 
-        table.insert(songButtons, menuSongButton(
+        local button = menuSongButton(
             self,
             songButtonWidth,
             songButtonHeight,
@@ -460,12 +484,30 @@ function songSelect:loadSongs()
             songInfo.audioFile,
             nil,
             isNew
-        ))
+        )
+        button.selected = #songButtons + 1 == selectedSong
+        button.grayscaleAlpha = button.selected and 0 or 1
+        table.insert(songButtons, button)
 
         ::continue::
     end
 
     self.allSongsLoaded = self.loadedSongs >= self.totalSongsToLoad
+end
+
+local function createGrayscale(imageData)
+    local width, height = imageData:getDimensions()
+    local grayscaleImageData = love.image.newImageData(width, height)
+
+    for y = 0, height - 1 do
+        for x = 0, width - 1 do
+            local r, g, b, a = imageData:getPixel(x, y)
+            local gray = (r + g + b) / 3
+            grayscaleImageData:setPixel(x, y, gray, gray, gray, a)
+        end
+    end
+
+    return grayscaleImageData
 end
 
 local function getAverageColor(imageData)
@@ -496,15 +538,18 @@ function songSelect:loadSongButtonImages()
             for i, SongButton in ipairs(songButtons) do
                 if SongButton.imagePath == data.path and love.filesystem.getInfo(data.path, "file") then
                     SongButton.imageData = data.image
+                    SongButton.grayscaledImage = data.grayscaled and love.graphics.newImage(data.grayscaled) or nil
                     if type(data.image) ~= "string" then
                         SongButton.image = love.graphics.newImage(data.image)
                         SongButton.cacheDirty = true
                         SongButton.color = data.averageColor
+                        SongButton.grayscaleAverageColor = data.grayscaleAverageColor or data.averageColor
                     else
                         SongButton.image = GIF.new(data.image)
                         SongButton.cacheDirty = true
                         SongButton:update(0)
                         SongButton.color = getAverageColor(SongButton.image.imageData)
+                        SongButton.grayscaleAverageColor = getAverageColor(createGrayscale(SongButton.image.imageData))
                     end
                     SongButton.imageLoaded = true
                     break
@@ -681,6 +726,11 @@ function songSelect:updateSongButtons(dt)
     local speed = 10
 
     for i, SongButton in ipairs(songButtons) do
+        local wasSelected = SongButton.selected
+        SongButton.selected = i == selectedSong
+        if wasSelected ~= SongButton.selected then
+            SongButton.cacheDirty = true
+        end
         if SongButton.image and SongButton.typeOf and SongButton:typeOf("GIF") then
             SongButton.cacheDirty = true
         end

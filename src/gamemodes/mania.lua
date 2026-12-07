@@ -190,7 +190,7 @@ function mania:setUpObjects()
     self.bpmHandler = require("modules.game.bpm")
     self:resetBpmShit(0)
 
-    self.comboAlert = maniaComboAlert()
+    self.comboAlert = maniaComboAlert(SkinHandler:getParam("Combo Alert Start X"), SkinHandler:getParam("Combo Alert Start Y"), 300, 100, SkinHandler:getParam("Combo Alert Target X"), SkinHandler:getParam("Combo Alert Target Y"))
 
     self.HUD:sendScoreHandlerScores(self.scoreHandler.Scores)
 
@@ -324,6 +324,7 @@ function mania:update(dt)
     self:updateObjects(dt)
 
     
+    self.comboAlert:update()
     for _, playField in ipairs(self.playField) do
         playField:update(dt)
     end

@@ -21,7 +21,7 @@ function preloadState:enter()
     States.menu.titleScreen.setUpThoseLinesThatIHate(self, 10)
     States.menu.titleScreen.setUpThoseWavesThatIHate(self, 4)
     States.menu.titleScreen.setUpThoseBubblesThatIHate(self, 20)
-    
+
         self.images = {
             ["H"] = {image = SkinHandler:getImage("Menu", "H"), sizeX  = 1, sizeY = 1, x = 0, y = 0},
             ["logo"] = {image = SkinHandler:getImage("Menu", "Main Logo"), sizeX  = 1, sizeY = 1, x = 0, y = 0},
@@ -33,9 +33,9 @@ function preloadState:enter()
     if not self.debug then  end
     love.timer.sleep(0.5)
 
-    GlobalNotificationsHandler:addNotification("TEST", "error")
-    GlobalNotificationsHandler:addNotification("TEST", "warning")
-    GlobalNotificationsHandler:addNotification("TEST", "info")
+  --  GlobalNotificationsHandler:addNotification("TEST", "error")
+   -- GlobalNotificationsHandler:addNotification("TEST", "warning")
+    --GlobalNotificationsHandler:addNotification("TEST", "info")
 
 end
 

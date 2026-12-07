@@ -40,9 +40,9 @@ function titleScreen:enter(from, resetItems, fadeIn)
     self.logoShader = love.graphics.newShader("shaders/logo-effect.glsl")
     self.logoShader:send("iResolution", {self.images["logo fill"].image:getWidth(), self.images["logo fill"].image:getHeight(), 0})
 
-    GlobalNotificationsHandler:addNotification("Test error", "error")
-    GlobalNotificationsHandler:addNotification("Test warning", "warning")
-    GlobalNotificationsHandler:addNotification("Test info", "info")
+   -- GlobalNotificationsHandler:addNotification("Test error", "error")
+  --  GlobalNotificationsHandler:addNotification("Test warning", "warning")
+   -- GlobalNotificationsHandler:addNotification("Test info", "info")
 
     local songSelect = States.menu.songSelect
 

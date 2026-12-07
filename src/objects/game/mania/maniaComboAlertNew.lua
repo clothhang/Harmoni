@@ -47,7 +47,7 @@ function maniaComboAlert:doComboAlert(c, func)
 end
 
 function maniaComboAlert:draw()
-        love.graphics.setFont(self.font)
+    love.graphics.setFont(self.font)
 
     -- first we just draw the regular rectangle
     love.graphics.setColor(1,1,1)

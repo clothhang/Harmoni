@@ -61,7 +61,7 @@ function maniaComboAlert:draw()
     print(sr.x, sr.y, sr.width, sr.height,sr.state)
 
 
-        love.graphics.setColor(1,1,1)
+    love.graphics.setColor(1,1,1)
 
 
 

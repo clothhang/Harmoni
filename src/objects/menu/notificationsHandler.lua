@@ -6,9 +6,9 @@ function notificationsHandler:new()
     self.notificationWidth = 250
 end
 
-function notificationsHandler:addNotification(text, type)
+function notificationsHandler:addNotification(text, type, image)
     if not self.notifications then return end
-    local n = notification(7, 7, self.notificationWidth, self.notificationHeight, text, type)
+    local n = notification(7, 7, self.notificationWidth, self.notificationHeight, text, type, image)
     if n then
         table.insert(self.notifications,1, n)
     end

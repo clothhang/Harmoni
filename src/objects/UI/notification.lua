@@ -7,16 +7,19 @@ function notification:new(x,y,width,height,text,type)
     self.text = text or "Ignore me! I'm not supposed to show up!"
     self.height = height
     self.timer = 5
+    self.type = type
     self.images = {
         ["error"] = love.graphics.newImage("images/UI/error.png"),
         ["warning"]  = love.graphics.newImage("images/UI/warning.png"),
-        ["info"] = love.graphics.newImage("images/UI/info.png")
+        ["info"] = love.graphics.newImage("images/UI/info.png"),
+        ["screenshot"] = love.graphics.newImage("images/UI/screenshot.png")
     }
 
     self.colors = {
         ["error"] = rgb({208,52,54}),
         ["warning"] = rgb({239,189,20}),
-        ["info"] = rgb({28,130,195})
+        ["info"] = rgb({28,130,195}),
+        ["screenshot"] = rgb({242,240,239})
     }
 
     if self.colors[type] then self.color = self.colors[type] end
@@ -25,6 +28,12 @@ function notification:new(x,y,width,height,text,type)
 end
 
 function notification:update(dt)
+    if mouseOver(self) then
+        if Input:pressed("menuClickLeft") and self.type == "screenshot" then
+            os.execute('start "" "' .. love.filesystem.getSaveDirectory() .. "/Screenshots" .. '"')
+        end
+        return
+    end
     self.timer = self.timer - dt
 end
 

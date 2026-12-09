@@ -1,4 +1,5 @@
 local CHE = {}
+love.filesystem.createDirectory("Screenshots")
 
 
 local CHEShader
@@ -145,6 +146,8 @@ function CHE:init()
     self.shakeTime = 0
     self.shakeDuration = 0
     self.shakeMagnitude = 0
+
+    screenshotSound = love.audio.newSource("sounds/UI/screenshot.mp3", "static")
 end
 
 function CHE:shake(duration, magnitude)
@@ -186,7 +189,9 @@ end
 function CHE:keypressed(k, sc, isrepeat)
     if k == "q" then CHE:flashbang() end
     Console:keypressed(k)
-    if k == "f11" then CHE:fullscreen() end
+    if k == "f11" then CHE:fullscreen()
+    elseif k == "f12" then CHE:screenshot()
+    end
 end
 
 function CHE:fullscreen()
@@ -218,6 +223,16 @@ function CHE:mousereleased(x, y, b)
     updateMouse(x, y)
     cursor:mousereleased(Mouse.x, Mouse.y, b)
     State.mousereleased(Mouse.x, Mouse.y, b)
+end
+
+function CHE:screenshot()
+    screenshotSound:play()
+    love.graphics.captureScreenshot(function(img) 
+        img:encode("png", "Screenshots/" .. os.time() .. ".png")
+        image = img
+        GlobalNotificationsHandler:addNotification(LocaleHandler:getText("UI", "Screenshot Captured"), "screenshot", image) 
+    end)
+
 end
 
 function CHE:flashbangTrigger()
@@ -342,7 +357,6 @@ function CHE:draw(dt)
     end
     
 
-    cursor:draw()
 
     if Settings:getValue("Debug", " ", "Enable Debug Overlay") then
         local DPS, UPS = love.timer.getFPS()

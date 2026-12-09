@@ -214,6 +214,8 @@ function love.draw(dt)
     CHE:draw(dt)
     love.graphics.setShader()
     if not Settings:getValue("Debug"," ", "disable notifications") then     GlobalNotificationsHandler:draw() end
+    cursor:draw()
+
 end
 
 function love.quit()

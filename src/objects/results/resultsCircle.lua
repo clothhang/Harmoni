@@ -134,6 +134,7 @@ function resultsCircle:new(x,y,percent,callback,delay)
     self.rightConfetti = self:setupRightConfetti()
     self.emptyImage = SkinHandler:getImage("Results", "Circle Empty")
     self.fillImage = SkinHandler:getImage("Results", "Circle Fill")
+    self.maskImage = SkinHandler:getImage("Results", "Circle Mask")
 
     self.strongApplause = love.audio.newSource("sounds/results/strong applause.mp3", "static")
     self.weakApplause = love.audio.newSource("sounds/results/weak applause.mp3", "static")
@@ -184,6 +185,19 @@ function resultsCircle:new(x,y,percent,callback,delay)
         table.insert(self.soundEffectsHitTable, false)
     end
     self.fillColor = maniaGrades.getGrade(0).color
+
+
+    self.squiglyLines = {}
+
+    
+    for i = 1,70 do
+        local gap = 25
+        local slope = 300
+        local x1,y1,x2,y2 = 0, baseScreenRatio.y-i*gap, baseScreenRatio.x, (baseScreenRatio.y-i*gap)-slope
+        love.graphics.line(x1,y1,x2,y2)
+        table.insert(self.squiglyLines, UIsquiglyLine(x1,y1,x2,y1,10,20,200,3,2))
+
+    end
 end
 
 function resultsCircle:presentGrade()
@@ -209,6 +223,11 @@ end
 function resultsCircle:update(dt)
     if self.goldFadeStarted then
         self.goldTime = self.goldTime + dt
+    end
+
+
+    for i, line in ipairs(self.squiglyLines) do
+        line:update(dt)
     end
 
     self.targetColor = maniaGrades.getGrade(self.printablePercent).color
@@ -306,6 +325,33 @@ function resultsCircle:draw()
     love.graphics.draw(self.rightConfetti, baseScreenRatio.x, baseScreenRatio.y)
 
     love.graphics.setBlendMode("alpha")
+
+
+
+
+local mask_shader = love.graphics.newShader[[
+   vec4 effect(vec4 color, Image texture, vec2 texture_coords, vec2 screen_coords) {
+      if (Texel(texture, texture_coords).rgb == vec3(0.0)) {
+         // a discarded pixel wont be applied as the stencil.
+         discard;
+      }
+      return vec4(1.0);
+   }
+]]
+    love.graphics.stencil(function()
+        love.graphics.setShader(mask_shader)
+        love.graphics.draw(self.maskImage, self.x, self.y, nil, 1, 1, self.emptyImage:getWidth()/2, self.emptyImage:getHeight()/2)
+        love.graphics.setShader()
+    end, "replace", 1)
+
+    love.graphics.setStencilTest("equal", 1)
+    --love.graphics.rectangle("fill", 0, 0, baseScreenRatio.x, baseScreenRatio.y)
+
+    for i, line in ipairs(self.squiglyLines) do
+        line:draw()
+    end
+
+    love.graphics.setStencilTest()
 end
 
 

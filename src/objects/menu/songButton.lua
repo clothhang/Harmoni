@@ -31,7 +31,6 @@ function menuSongButton:new(instance, width, height, x, y, name, artist, charter
     if not menuSongButton.alertInstance then
         menuSongButton.alertInstance = newAlert(0, 0)
     end
-    if self.isNew then self.newAlert = menuSongButton.alertInstance end
 
     self.warnings = warnings
     self.songPreviewTime = songPreviewTime or 0
@@ -70,13 +69,46 @@ function menuSongButton:new(instance, width, height, x, y, name, artist, charter
 
     self.borderHoverAlpha = 0
     self.hovered = false
-    self.grayscaleAlpha = 1
+    self.grayscaleAlpha = 0
 
     self.canvas = nil
     self.cacheDirty = true
+
+
+    local nochart = false
+    local unfinished = false
+    if self.warnings then
+        for i, Warning in ipairs(self.warnings) do
+            print(Warning.warning)
+            if Warning.warning == "unfinishedSong" then unfinished = true end
+            if Warning.warning == "nochart" then nochart = true end
+        end
+    end
+
+    if nochart then 
+        self.grayed = true 
+        self.errorIcon = love.graphics.newImage("Images/UI/error.png")
+    end
+
+    if unfinished then 
+        self.unfinished = true 
+        self.warningIcon = love.graphics.newImage("Images/UI/warning.png")
+    end
+
+
+
+
+    if self.grayed then self.isNew = false end
+
+    if self.isNew then self.newAlert = menuSongButton.alertInstance end
+
+
+
 end
 
 function menuSongButton:onClick()
+
+
     if self.isDifficultyButton then
         return {loadSong = true, mode = self.mode, path = self.path, warnings = self.warnings}    -- why do we even have this and returnInfo honestly..  (not changing it now  though)
     else
@@ -103,7 +135,8 @@ function menuSongButton:returnInfo()
         warnings = self.warnings,
         songPreviewTime = self.songPreviewTime,
         audioFile = self.audioFile,  -- why the FUCK was this not already here??? its a fucking SONG BUTTON, of course it needs to have the fucking audio file name in it
-        difficulty = self.difficulty
+        difficulty = self.difficulty,
+        isGray = self.grayed
     }
 end
 
@@ -179,11 +212,9 @@ function menuSongButton:update(dt)
     if wasHovered ~= self.hovered or wasSelected ~= self.selected then
         self.cacheDirty = true
     end
-    if self.hovered or self.selected then
-        self.grayscaleAlpha = 0
-    else
-        self.grayscaleAlpha = math.min(self.grayscaleAlpha + dt * 5, 1)
-    end
+
+    self.grayscaleAlpha = math.min(self.grayscaleAlpha + dt * 5, 1)
+    
     menuSongButton.total.updating = menuSongButton.total.updating + 1
 end
 
@@ -257,12 +288,17 @@ function menuSongButton:draw()
         self.borderHoverAlpha = math.max(self.borderHoverAlpha - 10 * love.timer.getDelta(), 0)
     end
 
-    if not (self.hovered or self.selected) then
-        love.graphics.setColor(0, 0, 0, 0.5 * self.grayscaleAlpha)
+    if self.grayed then
+        love.graphics.setColor(0, 0, 0, 0.9 * self.grayscaleAlpha)
         love.graphics.rectangle("fill", self.x, self.y, self.width - self.sizeXOffset, self.height - self.sizeYOffset, self.cornerRadius, self.cornerRadius)
     end
 
     love.graphics.setStencilTest()
+
+    if self.grayed then
+        love.graphics.setColor(rgb({208,52,54}))
+        love.graphics.draw(self.errorIcon, self.x, self.y)
+    end
 
     love.graphics.setColor(1,1,1,self.borderHoverAlpha)
     love.graphics.rectangle("line", self.x, self.y, self.width, self.height, self.cornerRadius, self.cornerRadius)

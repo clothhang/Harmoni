@@ -103,7 +103,8 @@ Language = {
         ["Click Fullscreen"] = "Click the video or press F to fullscreen.",
         ["Click Unfullscreen"] = "Fullscreened. Click the video or press F to unfullscreen.",
         ["Headphones Recommended"] = "Headphones Recommended!",
-        ["Headphones Better"] = "The composers worked hard on these songs,\nand they sound better with headphones.\n\nSo use them."
+        ["Headphones Better"] = "The composers worked hard on these songs,\nand they sound better with headphones.\n\nSo use them.",
+        ["Screenshot Captured"] = "Click here to open screenshot",
     },
     easterEggs = {
         ["Stop Clicking Circles"] =  "Stop clicking circles!!",
@@ -113,6 +114,7 @@ Language = {
     Warnings = {
         ["Hold Up"] = "Hold up!",
         ["Flashing lights"] = "This song contains flashing lights and may not be suitable for people with photosensitive epilepsy.",
+        ["No Chart"] = "This song has not been charted yet,\nso there really is no reason to open it.\n\ni mean unless you just really want to?",
         ["Content"] = "This song has some content warnings!",
         ["Still Wanna Play"] = "Are you sure you wanna play this song?",
         ["Warning unfinishedMode"] = "This mode is unfinished",

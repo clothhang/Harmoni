@@ -324,7 +324,7 @@ function mania:update(dt)
     self:updateObjects(dt)
 
     
-    self.comboAlert:update()
+    self.comboAlert:update(dt)
     for _, playField in ipairs(self.playField) do
         playField:update(dt)
     end
@@ -495,6 +495,7 @@ end
 
 
 function mania:draw()
+    love.graphics.push()
     Profiler:start("GAMEMODE:DRAW")
     self.background:draw()
     if self.videoBackground then
@@ -540,8 +541,6 @@ function mania:draw()
 
     self.HUD:draw()
 
-    self.comboAlert:draw()
-    --love.graphics.scale(-self.HUDBeatSize)
 
 
     self.judgementCount:draw()
@@ -552,10 +551,13 @@ function mania:draw()
     love.graphics.setBlendMode("alpha")
 
     if noteBatch then love.graphics.draw(noteBatch) end
+    love.graphics.pop()
 
     if self.lyricsRenderer then
         self.lyricsRenderer:draw(self.song:tell())
     end
+
+        self.comboAlert:draw()
 
     local target = (self.paused and not self.unpausing and self.showMenu) and 0.8 or 0
     if not self.pauseAlpha then self.pauseAlpha = 0 end

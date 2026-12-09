@@ -201,6 +201,7 @@ Skin = {   -- i need to remove lots of these tbh..
     Results = {
         ["Circle Empty"] = newImage("RESULTS/empty circle.png"),
         ["Circle Fill"] = newImage("RESULTS/fill circle.png"),
+        ["Circle Mask"] = newImage("RESULTS/circle mask.png")
     },
     
     RandomBackgrounds = {

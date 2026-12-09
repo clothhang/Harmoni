@@ -60,6 +60,7 @@ function maniaJudgementCount:update(dt)
 end
 
 function maniaJudgementCount:draw()
+    love.graphics.setFont(self.font)
     for i, Judgement in ipairs(self.judgements) do
 
 

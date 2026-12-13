@@ -170,6 +170,64 @@ Console:addCommand("saveFolder", "Open save directory", "saveFolder", function()
     love.system.openURL("file://" .. dir)
 end)
 
+Console:addCommand("savePurge", "Clears the save directory", "savePurge", function()
+    local dir = love.filesystem.getSaveDirectory()
+    local fileCount = 0
+
+    local function recursivelyDelete( item )
+        if love.filesystem.getInfo( item , "directory" ) then
+            for _, child in ipairs( love.filesystem.getDirectoryItems( item )) do
+                recursivelyDelete( item .. '/' .. child )
+                local success = love.filesystem.remove( item .. '/' .. child )
+                if success then print("Deleted " .. item .. '/' .. child) else print("ERROR! Failed to delete ".. item .. '/' .. child) end
+            end
+        elseif love.filesystem.getInfo( item ) then
+            local success = love.filesystem.remove( item )
+            if success then print("Deleted " .. item .. '/' .. child) else print("ERROR! Failed to delete ".. item .. '/' .. child) end
+        end
+        
+        local success = love.filesystem.remove( item )
+        if success then print("Deleted " .. item) else print("ERROR! Failed to delete ".. item) end
+    end
+
+    function recursiveEnumerate(folder, fileTree)
+        local filesTable = love.filesystem.getDirectoryItems(folder)
+        for i,v in ipairs(filesTable) do
+            local file = folder.."/"..v
+            local info = love.filesystem.getInfo(file)
+            if info then
+                if info.type == "file" then
+                    fileTree = fileTree.."\n"..file
+                elseif info.type == "directory" then
+                    fileTree = fileTree.."\n"..file.." (DIR)"
+                    fileTree = recursiveEnumerate(file, fileTree)
+                end
+            end
+        end
+        return fileTree
+    end
+
+    fileCount = #recursiveEnumerate(dir, dir)
+
+
+    local otherWindow = window(State.current(), "BIG Warning!!", "This will permanently delete ".. fileCount .. " files!",
+    {
+        {text = "Cancel", func = function() State.current().window:killYourself() end},
+        {text = "Delete", func = function() 
+            State.current().window:killYourself() 
+            recursivelyDelete(dir)
+        end}
+    })
+
+    local contents = love.filesystem.getDirectoryItems(dir)
+    State.current().window = window(State.current(), "Warning!!", "This action will delete all contents of your save folder\n(".. dir .. ")\nand is completely irreversible!",
+    {
+        {text = "Cancel", func = function() State.current().window:killYourself() end},
+        {text = "Delete", func = function() State.current().window = otherWindow end},
+    })
+    
+end)
+
 function Console:run(line)
     line = trim(line)
     if line == "" then return end

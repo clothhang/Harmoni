@@ -87,12 +87,12 @@ function menuSongButton:new(instance, width, height, x, y, name, artist, charter
 
     if nochart then 
         self.grayed = true 
-        self.errorIcon = love.graphics.newImage("Images/UI/error.png")
+        self.errorIcon = love.graphics.newImage("images/UI/error.png")
     end
 
     if unfinished then 
         self.unfinished = true 
-        self.warningIcon = love.graphics.newImage("Images/UI/warning.png")
+        self.warningIcon = love.graphics.newImage("images/UI/warning.png")
     end
 
 

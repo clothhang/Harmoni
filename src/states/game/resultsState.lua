@@ -39,7 +39,7 @@ function resultsState:enter(s, parent)
     --love.audio.stop()
 
     self.parent = parent
-    self.background = parent.background or sharedBackground("Images/burgerr.jpg", 0.5, 1)
+    self.background = parent.background or sharedBackground("images/burgerr.jpg", 0.5, 1)
     self.upperBackground = (self.parent.background and self.parent.background.image) or love.graphics.newImage("Images/burgerr.jpg")
 
     self.upperBackgroundCanvas = love.graphics.newCanvas(baseScreenRatio.x, baseScreenRatio.y)

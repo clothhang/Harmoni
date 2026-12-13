@@ -47,4 +47,12 @@ function profiler:getLastTime(id)
     return (rec._endTime - rec._startTime) * 1000
 end
 
+function profiler:getReport(id)
+    assert(id ~= nil and id ~= "", "ID for profiler:stop is required")
+    assert(self.__records[id] ~= nil, "No record for " .. id .. " was found.")
+
+    local rec = self.__records[id]
+    return string.format("Profiler Report for %s:\nAverage Time: %.4f ms\nLast Time: %.4f ms\n", id, rec._average * 1000, (rec._endTime - rec._startTime) * 1000)
+end
+
 return profiler

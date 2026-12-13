@@ -100,7 +100,6 @@ function cursor:new()
 end
 
 function cursor:update(dt)
-
     --if self.angle > 99999999999999999999999999999999999999990 then self.angle = 0 end 
     -- fix for cursor breaking if its wound up for 45.6 sextillion times longer than the age of the universe (634.7 nonillion years)
     --  (assuming its wound continuously at 5 rotations per second)
@@ -109,10 +108,14 @@ function cursor:update(dt)
     for i = 1,#self.particlesTable do
         local system = self.particlesTable[i]
         system.ps:update(dt)
-        if system.ps:getCount() == 0 then table.remove(self.particlesTable, i); break end
+        if system.ps:getCount() == 0 then 
+            local ref = table.remove(self.particlesTable, i)
+            ref.ps:stop()
+            ref.ps:release()
+            ref = nil
+            break
+        end
     end
-
-
 
     self.x, self.y = getMousePos()
     if self.x ~= self.prevX or self.y ~= self.prevY then
@@ -332,7 +335,6 @@ end
 function cursor:cloneParticleSystem()
     local clone = self.clickParticle:clone()
     clone:start()
-    print(clone, self.x, self.y)
     table.insert(self.particlesTable, {ps = clone, x = self.x, y = self.y})
 
 end

@@ -79,6 +79,9 @@ end
 
 function maniaReceptor:update(dt)
     self.held = Input:down(self.inputBind)
+    if self.parent.parent.parent.inReplay then
+        self.held = ReplaySystem:isInputDown(self.lane)
+    end
   --  self.particle:update(dt)
 end
 

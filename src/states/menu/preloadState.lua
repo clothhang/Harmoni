@@ -9,6 +9,7 @@ local step = -10
 local totalSteps = 12
 local installing = false
 local songDifficultiesDone = false
+local enteredTheShit = false
 
 difficultyCalculatorVersionNumber = 3
 
@@ -80,7 +81,8 @@ function preloadState:update(dt)
     if not installing then
         installing = true
         step = step + 1
-    elseif installing then
+    elseif installing and not enteredTheShit then
+        enteredTheShit = true
         Timer.after(self.skipSafetyTimer and 0 or 5, function()
             step = step + 1
             Timer.after(0.1, function()  
@@ -90,6 +92,7 @@ function preloadState:update(dt)
             States.menu.titleScreen.layerWaves = self.layerWaves
             States.menu.titleScreen.images = self.images
             State.switch(States.menu.songPreloader)
+            enteredTheShit = false
             if AMERICA then PATRIOTIC:play() end
             end)
     

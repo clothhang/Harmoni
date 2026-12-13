@@ -19,7 +19,6 @@ end
 function maniaComboAlert:doComboAlert(combo)
     self.alpha = 1
 
-    print(combo)
     self.curX,self.curY = self.x,self.y
     local firstDigit = tonumber(tostring(combo):sub(1,1))
     if self.images then

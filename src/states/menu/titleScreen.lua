@@ -300,6 +300,17 @@ function titleScreen:enter(from, resetItems, fadeIn)
     self.metaballs = Metaballs()
 end
 
+function titleScreen:exit()
+    if self.squareSpawnTimer then
+        Timer.cancel(self.squareSpawnTimer)
+        self.squareSpawnTimer = nil
+    end
+    if self.logoBeatTimer then
+        Timer.cancel(self.logoBeatTimer)
+        self.logoBeatTimer = nil
+    end
+end
+
 function titleScreen:resetBpmShit(newBpm)
     self.bpmHandler:init()
     self.bpmHandler:setBpm(newBpm or 100)
@@ -412,12 +423,15 @@ function titleScreen:setUpThoseLinesThatIHate(numberOfLines)
 end
 
 function titleScreen:setUpThoseSqauresThatIHate()
+    if self.squareSpawnTimer then Timer.cancel(self.squareSpawnTimer) end
+
     -- decide how long till the first one appearrs
     local delay = love.math.random(5,5)
     local colors = SkinHandler:getRandomColors()
 
     -- set da timer 
-    Timer.after(delay, function()
+    self.squareSpawnTimer = Timer.after(delay, function()
+        self.squareSpawnTimer = nil
 
         local x,y,size,color = love.math.random(0,baseScreenRatio.x), love.math.random(0,baseScreenRatio.y), love.math.random(100,500),colors[love.math.random(1,#colors)]
 
@@ -464,15 +478,15 @@ function titleScreen:update(dt)
             end)
         end
     end
+    --]]
 
---]]
-    for i, Button in ipairs(self.buttons) do
+    for _, Button in ipairs(self.buttons) do
         Button:update(dt)
     end
-    for i, squiglyLines in ipairs(self.squiglyLines) do
+    for _, squiglyLines in ipairs(self.squiglyLines) do
         squiglyLines:update(dt)
     end
-    for i, Button in ipairs(self.socialButtons) do
+    for _, Button in ipairs(self.socialButtons) do
         Button:update()
     end
 
@@ -502,8 +516,8 @@ end
 
 function titleScreen:onBeatHit()
     -- logo shit
+    if self.logoBeatTimer then Timer.cancel(self.logoBeatTimer) end
     self.logoBeatSizeIncrease = 0.005
-    if self.logoBeatSizeIncrease then Timer.cancel(self.logoBeatSizeIncrease) end
     self.logoBeatTimer = Timer.tween(0.15, self, {logoBeatSizeIncrease = 0}, "out-quad")
 
 

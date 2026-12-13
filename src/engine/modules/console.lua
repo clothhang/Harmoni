@@ -167,7 +167,7 @@ end)
 
 Console:addCommand("saveFolder", "Open save directory", "saveFolder", function()
     local dir = love.filesystem.getSaveDirectory()
-    os.execute('start "" "' .. dir .. '"')
+    love.system.openURL("file://" .. dir)
 end)
 
 function Console:run(line)

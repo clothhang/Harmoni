@@ -145,7 +145,6 @@ function maniaComboAlert:draw()
 
     --stretch rectange shit
     if sr.width > 12 then love.graphics.rectangle("fill", sr.x, sr.y, sr.width, sr.height, 12, 12, 10) end
-    print(sr.x, sr.y, sr.width, sr.height,sr.state)
 
 
     -- tiny rectangle to patch the gap made by the main rectangle's corner radius 

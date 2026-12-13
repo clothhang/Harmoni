@@ -4,6 +4,7 @@ local msg
 local songSelect
 
 function songPreloader:enter()
+    print("fuckckckkckkkkkkkk")
     songSelect = States.menu.songSelect
     songSelect:enter(nil, nil, true)
 
@@ -51,6 +52,7 @@ function songPreloader:update(dt)
             end
 
             local difficulty = self.currentDifficultyList[self.currentDifficultyIndex]
+            love.filesystem.createDirectory(musicPath .. song)
 
             if difficulty then
                 local file = musicPath .. song .. "/" .. difficulty .. ".harmd"
@@ -79,7 +81,8 @@ function songPreloader:update(dt)
                     if chart and chart.meta and chart.meta.difficulty then
                         local luaString = chart.meta.difficulty .. ":" .. difficultyCalculatorVersionNumber
 
-                        local ok = love.filesystem.write(file, luaString)
+                        local ok, msg = love.filesystem.write(file, luaString)
+                        print(tostring(ok) .. tostring(msg))
 
                         if not ok then
                             GlobalNotificationsHandler:addNotification("Failed to create difficulty file for " .. song .. " " .. difficulty, "error")

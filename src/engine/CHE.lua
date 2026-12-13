@@ -366,8 +366,9 @@ function CHE:draw(dt)
         local drawCalls = graphicStats.drawcalls or 0
         local drawCallsBatched = graphicStats.drawcallsbatched or 0
         local textureMemory = graphicStats.texturememory or 0
+        local luaMemory = collectgarbage("count") / 1024
 
-        local str = string.format("UPS: %d, DPS: %d\nDrawCalls: %d (%d batched)\nTextureMemory: %dMB", UPS, DPS, drawCalls, drawCallsBatched, textureMemory/1024/1024)
+        local str = string.format("UPS: %d, DPS: %d\nDrawCalls: %d (%d batched)\nTextureMemory: %dMB\nLuaMemory: %.3fKB", UPS, DPS, drawCalls, drawCallsBatched, textureMemory/1024/1024, luaMemory)
         for x = -1, 1 do
             for y = -1, 1 do
                 love.graphics.printf(str, x, y, love.graphics.getWidth(), "right")

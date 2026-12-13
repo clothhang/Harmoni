@@ -41,6 +41,7 @@ function maniaChartDifficultyCalculator:calculateDifficulty(chart)
 
     -- do the thingy :3
     difficulty = averageChunkDifficulty*difficultyMarkiplier 
+    print(difficulty)
     return  math.floor(difficulty * 100 + 0.5) / 100
 end
 

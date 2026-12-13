@@ -17,7 +17,12 @@ local descriptionX, descriptionY = 1857, 816
 local descriptionWidth, descriptionHeight = 1175, 613
 local resetButtonX, resetButtonY = 1857, 1264
 local exitButtonX, exitButtonY = 2505, 1264
+local settingsScrollY = 0
+local interpScrollY = 0
 
+local function lerpDT(a, b, t, dt)
+    return a + (b - a) * (1 - math.pow(1 - t, dt * 60))
+end
 
 local function sortedPairs(tbl)
     local keys = {}
@@ -43,7 +48,6 @@ local function sortedPairs(tbl)
 end
 
 function settingsMenu:enter()
-
     self.settingsWidth = settingsWidth
     self.settingsHeight = settingsHeight
     self.tabWidth = tabWidth
@@ -103,12 +107,17 @@ function settingsMenu:enter()
     end
 end
 
-function settingsMenu:update()
+function settingsMenu:update(dt)
+    interpScrollY = lerpDT(interpScrollY, settingsScrollY, 0.1, dt)
     if Input:pressed("menuBack") then
         State.transition("waveDissolve", States.menu.titleScreen, function()
             Settings:writeSettings()
         end)
     end
+end
+
+function settingsMenu:scroll(y)
+    settingsScrollY = settingsScrollY - y * 30
 end
 
 function settingsMenu:mousepressed(x, y, button)
@@ -119,10 +128,13 @@ function settingsMenu:mousepressed(x, y, button)
         if x >= tx and x <= tx+tw and y >= ty and y <= ty+th then
             currentTab = tab.name
             tabReference = tab
+            settingsScrollY = 0
+            interpScrollY = 0
         end
     end
 
     if not tabReference then return end
+    y = y + interpScrollY
     for _, member in ipairs(tabReference.members) do
         member:mousepressed(x, y, button)
     end
@@ -147,17 +159,20 @@ function settingsMenu:mousemoved(x, y)
 end
 
 function settingsMenu:draw()
-    for _, FUCK in pairs(tabs) do
-        FUCK:draw()
-    end
+    love.graphics.push()
+        for _, FUCK in pairs(tabs) do
+            FUCK:draw()
+        end
 
-    if currentTab ~= "" then
-        for _, tab in ipairs(tabs) do
-            if tab.name == currentTab then
-                tab:drawMembers()
+        love.graphics.translate(0, -interpScrollY)
+        if currentTab ~= "" then
+            for _, tab in ipairs(tabs) do
+                if tab.name == currentTab then
+                    tab:drawMembers()
+                end
             end
         end
-    end
+    love.graphics.pop()
 end
 
 return settingsMenu

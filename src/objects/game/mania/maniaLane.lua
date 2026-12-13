@@ -28,6 +28,7 @@ function maniaLane:new(mode, laneIndex, spacing, yOffset, hitObjects, parent)
     self.notes = {}
     self.drawableNotes = {}
     self.empty = false
+    
 
     self.inputBind = maniaInputs[mode][self.maniaLane]
 
@@ -91,8 +92,11 @@ function maniaLane:handleInput()
     if not Input then return end -- why would input be nil???????????
     if self.parent.parent.paused then return end
     
-    if not self.parent.parent.mods["BP"] then
+    if not self.parent.parent.inReplay then
         if not Input:pressed(self.inputBind) then return end
+        ReplaySystem:recordInput(self.maniaLane, "KEY_PRESS", MusicTime)
+    else
+        if not ReplaySystem:isInputPressed(self.maniaLane) then return end
     end
     if self.parent.id == 1 then
         table.insert(self.parent.parent.inputsPerSecond, 1000)
@@ -105,19 +109,10 @@ function maniaLane:handleInput()
 
     local timeDiff = math.abs(MusicTime - note.startTime)
 
-    if not self.parent.parent.mods["BP"] then
-        for _, judgement in ipairs(mania.judgements) do
-            if timeDiff <= judgement.timing and timeDiff < bestTimeDiff then
-                bestTimeDiff = timeDiff
-                bestJudgement = judgement
-            end
-        end
-    else
-        local judgement = mania.judgements[1] -- should always be perfect
-        if timeDiff <= judgement.timing and timeDiff < bestTimeDiff and not note.botplayhit then
+    for _, judgement in ipairs(mania.judgements) do
+        if timeDiff <= judgement.timing and timeDiff < bestTimeDiff then
             bestTimeDiff = timeDiff
             bestJudgement = judgement
-            note.botplayhit = true
         end
     end
 
@@ -151,7 +146,7 @@ function maniaLane:handleInput()
 
             if AchievementGranter then AchievementGranter:noteHit() end
             state.comboCount:incrementCombo()
-            if bestJudgement.name == ("Perfect" or "Great") then self.receptor:emitParticles(); print(bestJudgement.name) end
+            if bestJudgement.name == ("Perfect" or "Great") then self.receptor:emitParticles() end
             table.insert(self.parent.parent.hits, MusicTime - note.startTime)  -- the thing that keeps up with note hit times idk
             if state.comboCount:getCombo()%50 == 0 then state.comboAlert:doComboAlert(state.comboCount:getCombo()) end
         end
@@ -159,10 +154,14 @@ function maniaLane:handleInput()
 end
 
 function maniaLane:checkHoldReleases()
-    if not Input then return end
+    if not Input or self.parent.parent.paused then return end
 
-    if not self.parent.parent.mods["BP"] and self.parent.inputAllowed then
+    if not self.parent.parent.inReplay then
+        if not self.parent.inputAllowed then return end
         if not Input:released(self.inputBind) then return end
+        ReplaySystem:recordInput(self.maniaLane, "KEY_RELEASED", MusicTime)
+    else
+        if not ReplaySystem:isInputReleased(self.maniaLane) then return end
     end
 
     for i = #self.drawableNotes, 1, -1 do
@@ -174,7 +173,7 @@ function maniaLane:checkHoldReleases()
             local bestJudgement = nil
             local bestDiff = math.huge
 
-            if self.parent.parent.mods["BP"] then
+            if self.parent.parent.inReplay then
                 if math.abs(MusicTime - note.endTime) <= mania.judgements[1].timing then
                     bestDiff = releaseDiff
                     bestJudgement = mania.judgements[1]

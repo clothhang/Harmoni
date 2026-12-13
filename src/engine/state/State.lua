@@ -31,6 +31,7 @@ end
 -- Internal switch logic
 local function switch(newstate, ...)
     if current and current.exit then
+        current.window = nil 
         current:exit()
     end
     last = current

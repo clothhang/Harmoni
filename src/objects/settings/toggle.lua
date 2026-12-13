@@ -9,6 +9,8 @@ function stringSplit(str, sep)  -- shouldnt this be local?
     return t
 end
 
+local cache = {}
+
 function toggle:new(name, val, width, height)
     self.name = name
 
@@ -17,8 +19,9 @@ function toggle:new(name, val, width, height)
     self.font = SkinHandler:getFont("Menu", 35)
     self.font2 = SkinHandler:getFont("Menu", 28)
 
-
-    self.images = {["true"] = love.graphics.newImage("images/UI/true.png"), ["false"] = love.graphics.newImage("images/UI/false.png")}
+    cache["true"] = cache["true"] or love.graphics.newImage("images/UI/true.png")
+    cache["false"] = cache["false"] or love.graphics.newImage("images/UI/false.png")
+    self.images = {["true"] = cache["true"], ["false"] = cache["false"]}
 
     self.x = 0
     self.y = 0

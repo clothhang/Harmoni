@@ -120,6 +120,17 @@ function mania:new(chart, parent, fullChart, mods)
     self.rightConfetti = self:setupRightConfetti()
     self.leftConfetti = self:setupLeftConfetti()
 
+    self.inReplay = self.mods["BP"]
+
+    if self.inReplay then
+        ReplaySystem:start(ReplaySystem:createBotReplay(self.chart))
+    else
+        ReplaySystem:startRecording(self.chart)
+        print(self.chart.meta.title .. self.chart.meta.difficultyName)
+        ReplaySystem:applyMetadata(self.chart.meta.title, self.chart.meta.difficultyName)
+    end
+
+
     self.leftConfetti:stop()
     self.rightConfetti:stop()
 end
@@ -322,6 +333,7 @@ end
 function mania:update(dt)
     Profiler:start("GAMEMODE:UPDATE")
     self:updateObjects(dt)
+    ReplaySystem:update(MusicTime)
 
     
     self.comboAlert:update(dt)
@@ -417,6 +429,8 @@ function mania:update(dt)
         self.leftConfetti:start()
         self.rightConfetti:start()
     end
+
+    ReplaySystem:resetInputs()
 end
 
 function mania:endSong()
@@ -424,6 +438,7 @@ function mania:endSong()
   --  if self.song then self.song:stop();print("SONG END 3") end
   --  love.audio.stop()
    -- self.song = nil
+    ReplaySystem:finishRecording()
     self.chart = nil
     self.playField = {}
     State.switch(States.game.resultsState, self)

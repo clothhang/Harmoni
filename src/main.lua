@@ -101,6 +101,9 @@ function love.load(args)
     Point = require("modules.math.Point")
     Metaballs = require("modules.metaballs")
 
+    ReplayData = require("modules.game.data.replayData")
+    ReplaySystem = require("modules.game.replaySystem")
+
     -- seems to be the best place to load these so,,, we load modifiers in main lol 
     modifiersTable = require("modules.game.data.modifiers")
 
@@ -144,7 +147,10 @@ if AMERICA then murica = love.graphics.newShader("shaders/murica.glsl") end
 local t = 0
 
 function love.update(dt)
+    Profiler:start("GAME:UPDATE")
+    Profiler:start("GAME:UPDATE_GIFS")
     GIF:resetGifs()
+    Profiler:stop("GAME:UPDATE_GIFS")
     CHE:update(dt)
     throbbert:update(dt)
     _G.GlobalNotificationsHandler:update(dt)
@@ -153,6 +159,7 @@ function love.update(dt)
     if murica then
         murica:send("time", t)
     end
+    Profiler:stop("GAME:UPDATE")
 end
 
 function love.mousepressed(x, y, b)
@@ -209,13 +216,14 @@ end
 
 --if you wanna edit this, go to engine/CHE.lua and edit the CHE:draw() function to keep drawing in a letterboxed environment
 function love.draw(dt)
+    Profiler:start("GAME:DRAW")
     love.graphics.draw(spongebirth, 0, 0, 0, 0.5, 0.5)
-
+    
     CHE:draw(dt)
     love.graphics.setShader()
     if not Settings:getValue("Debug"," ", "disable notifications") then     GlobalNotificationsHandler:draw() end
     cursor:draw()
-
+    Profiler:stop("GAME:DRAW")
 end
 
 function love.quit()

@@ -29,8 +29,8 @@ end
 
 function notification:update(dt)
     if mouseOver(self) then
-        if Input:pressed("menuClickLeft") and self.type == "screenshot" then
-            os.execute('start "" "' .. love.filesystem.getSaveDirectory() .. "/Screenshots" .. '"')
+        if Input:pressed("menuClickLeft") and self.type == "screenshot" and self.shown then
+            love.system.openURL("file://" .. love.filesystem.getSaveDirectory() .. "/Screenshots")
         end
         return
     end
@@ -49,33 +49,28 @@ function notification:setupColorAndImage(type) -- yes i know i could use a table
     else
         self.color = {1,1,1}
     end
+
 end
 
 function notification:draw()
     self.color[4] = 1
     love.graphics.setColor(self.color)
-    local function stencilShape()
-        love.graphics.rectangle("fill", self.x, self.y, self.width, self.height, 4,4)
-    end
-    love.graphics.stencil(stencilShape, "replace", 1)
-
-    love.graphics.setStencilTest( "greater", 0)
     -- first we draw te background
 
     love.graphics.setColor(0,0,0,0.7)  -- we do this to darken the background a bit
-    love.graphics.rectangle("fill",self.x, self.y, self.width, self.height)
+    love.graphics.rectangle("fill",self.x, self.y, self.width, self.height, 4,4)
     self.color[4] = 0.75
     love.graphics.setColor(self.color)
     local oldLineWidth = love.graphics.getLineWidth()
     love.graphics.setLineWidth(4)
-    love.graphics.rectangle("line",self.x, self.y, self.width, self.height)
+    love.graphics.rectangle("line",self.x, self.y, self.width, self.height, 4,4)
     love.graphics.setLineWidth(oldLineWidth)
 
     -- the we draw the tiny rectangle on the left
     self.color[4] = 1
     love.graphics.setColor(self.color)
 
-    love.graphics.rectangle("fill",self.x, self.y, 10, self.height)
+    love.graphics.rectangle("fill",self.x, self.y, 10, self.height, 4,4)
 
     -- now we draw the text 
     love.graphics.setColor(1,1,1,1)
@@ -84,13 +79,7 @@ function notification:draw()
 
     -- then the image
     -- we gotta make the colors brighter for the icons to look good 
-    for i = 1,#self.color do
-        self.color[i] = self.color[i] + 0.3
-    end
-    love.graphics.setColor(self.color)
-    for i = 1,#self.color do
-        self.color[i] = self.color[i] - 0.3  -- undo that bullshit
-    end
+    love.graphics.setColor(self.color[1] + 0.3, self.color[2] + 0.3, self.color[3] + 0.3)
 
     if self.image then love.graphics.draw(self.image, self.x + (self.width-self.image:getWidth()), self.y) end
 
@@ -99,7 +88,6 @@ function notification:draw()
     love.graphics.rectangle("fill", self.x, self.y+self.height-3, self.width*(self.timer/5), 2)
 
     love.graphics.setColor(1,1,1)
-    love.graphics.setStencilTest()
 end
 
 return notification

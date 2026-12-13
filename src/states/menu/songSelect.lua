@@ -383,7 +383,7 @@ function songSelect:setupDifficultyList(path,color)
                     y,
                     songInfo.difficultyName,
                     nil,
-                    songInfo.charter,
+                    songInfo.creator,
                     nil,
                     nil,
                     true,
@@ -401,7 +401,7 @@ function songSelect:setupDifficultyList(path,color)
     end
 
     table.sort(difficultyButtons, function(a, b)
-        return tonumber(a.difficulty) < tonumber(b.difficulty)
+        return tonumber(a.difficulty or 0) < tonumber(b.difficulty or 0)
     end)
 
     for i = 1, #difficultyButtons do
@@ -447,7 +447,7 @@ function songSelect:loadSongs()
             (#songButtons + 1) * (songButtonHeight + songButtonSpacing),
             songInfo.title,
             songInfo.artist,
-            songInfo.charter,
+            songInfo.creator,
             songInfo.bpm,
             musicPath .. data.folderPath .. (songInfo.backgroundFile or ""),
             false,
@@ -685,7 +685,7 @@ function songSelect:updateSongButtons(dt)
             SongButton.cacheDirty = true
         end
         local targetY = (i * (songButtonHeight + songButtonSpacing)) + hoveredSong
-        local targetX = (self.menuState == "song" and songButtonX) or baseScreenRatio.x + songButtonSpacing
+        local targetX = (self.menuState == "song" and songButtonX) or baseScreenRatio.x + songButtonSpacing + 100
         targetX = targetX + getBezierCurveEvalForSongButtonPosition(SongButton)
         if i == selectedSong and self.menuState ~= "difficulty" then targetX = targetX - 50 + self.buttonBeatTweenValue end
         if self.ignoreInterpolation then
@@ -1001,7 +1001,7 @@ function songSelect:drawSongInfo(x, y, spacing)
     printFOutline({0,0,0}, 3,LocaleHandler:getText("Menu","Song By").. (self.currentSongInfo.artist or (LocaleHandler:getText("GeneralErrors", "No Artist Name"))), x, y, 1000, "left")
     y = y + SkinHandler:getFont("Menu", 31):getHeight() + spacing
 
-    printFOutline({0,0,0}, 3,LocaleHandler:getText("Menu","Charted By").. (self.currentSongInfo.charter or LocaleHandler:getText("GeneralErrors", "No Charter Name")), x,y, 1000, "left")
+    printFOutline({0,0,0}, 3,LocaleHandler:getText("Menu","Charted By").. (self.currentSongInfo.creator or LocaleHandler:getText("GeneralErrors", "No Charter Name")), x,y, 1000, "left")
     y = y + SkinHandler:getFont("Menu", 31):getHeight() + spacing
 
     love.graphics.setFont(SkinHandler:getFont("Menu", 20))

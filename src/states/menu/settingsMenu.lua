@@ -111,7 +111,8 @@ function settingsMenu:update(dt)
     interpScrollY = lerpDT(interpScrollY, settingsScrollY, 0.1, dt)
     if Input:pressed("menuBack") then
         State.transition("waveDissolve", States.menu.titleScreen, function()
-            Settings:writeSettings()
+        Settings:writeSettings()
+        Settings:loadSettings()
         end)
     end
 end
@@ -173,6 +174,11 @@ function settingsMenu:draw()
             end
         end
     love.graphics.pop()
+end
+
+function settingsMenu:exit()
+    Settings:writeSettings()
+    
 end
 
 return settingsMenu

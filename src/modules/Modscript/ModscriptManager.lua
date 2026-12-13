@@ -48,8 +48,13 @@ function Modscript:setupDefaultPositions(receptors)
 end
 
 function Modscript:reset(receptors)
+    Modscript.downscroll = Settings:getValue("Gameplay", "Mania", "Scroll Direction") == "Down"
     self:setupDefaultPositions(receptors)
     self.downscroll = Settings:getValue("Gameplay", "Mania", "Scroll Direction") == "Down"
+    maniaLaneYOffset = 150
+    if Settings:getValue("Gameplay", "Mania", "Scroll Direction") == "Down" then
+        maniaLaneYOffset = baseScreenRatio.y - maniaLaneYOffset
+    end
     for i = 1, States.game.gameModeManager.gameMode.playField[1].chart.meta.laneCount do
         States.game.gameModeManager.gameMode.playField[1].lanes[i].y = maniaLaneYOffset
     end

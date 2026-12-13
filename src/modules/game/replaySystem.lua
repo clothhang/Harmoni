@@ -113,13 +113,13 @@ function replaySystem:finishRecording()
         end
     end
 
-    local created, createError = love.filesystem.createDirectory("replays")
+    local created, createError = love.filesystem.createDirectory("Replays")
     if not created then
         error("Could not create replay directory: " .. tostring(createError))
     end
 
     local songName = safePathSegment(replay.songName, "unknown-song")
-    local directory = "replays/" .. songName
+    local directory = "Replays/" .. songName
     created, createError = love.filesystem.createDirectory(directory)
     if not created then
         error("Could not create replay song directory: " .. tostring(createError))

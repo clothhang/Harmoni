@@ -179,7 +179,7 @@ function love.run()
         dt = math_min(t_step(), math_max(capDT, 1 / 30))
 
         love_update(dt)
-        if inactive then
+        if inactive and State.current() ~= States.game.gameModeManager then
             love.timer.sleep(0.065)
         end
         drawTmr = drawTmr + dt

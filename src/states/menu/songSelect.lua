@@ -8,7 +8,7 @@ local songButtonHeight = 97.5
 local songButtonSpacing = 15
 local hoveredSong = 0
 local BGAlpha = {1}
-
+local hi
 
 local currentDisplayedBG
 local previousBG
@@ -27,7 +27,7 @@ function songSelect:resetBpmShit(newBpm)
 end
 
 function songSelect:enter(prev, sSong, fuckkk)
-    selectedSong = sSong
+    selectedSong = hi or sSong
     self.debug = true
 
     self.bpmHandler = require("modules.game.bpm")
@@ -1032,7 +1032,7 @@ function songSelect:drawCircleWithContents()
 end
 
 function songSelect:exit()
-    self:clearBanners()
+    hi = selectedSong
 end
 
 return songSelect

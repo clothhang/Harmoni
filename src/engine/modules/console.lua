@@ -181,13 +181,11 @@ Console:addCommand("savePurge", "Clears the save directory", "savePurge", functi
                 local success = love.filesystem.remove( item .. '/' .. child )
                 if success then print("Deleted " .. item .. '/' .. child) else print("ERROR! Failed to delete ".. item .. '/' .. child) end
             end
-        elseif love.filesystem.getInfo( item ) then
+        elseif love.filesystem.getInfo( item, "file" ) then
             local success = love.filesystem.remove( item )
-            if success then print("Deleted " .. item .. '/' .. child) else print("ERROR! Failed to delete ".. item .. '/' .. child) end
+            if success then print("Deleted " .. item) else print("ERROR! Failed to delete ".. item) end
         end
         
-        local success = love.filesystem.remove( item )
-        if success then print("Deleted " .. item) else print("ERROR! Failed to delete ".. item) end
     end
 
     function recursiveEnumerate(folder, fileTree)
@@ -207,7 +205,7 @@ Console:addCommand("savePurge", "Clears the save directory", "savePurge", functi
         return fileTree
     end
 
-    fileCount = #recursiveEnumerate(dir, dir)
+    fileCount = #recursiveEnumerate(love.filesystem.getSaveDirectory(), love.filesystem.getSaveDirectory())
 
 
     local otherWindow = window(State.current(), "BIG Warning!!", "This will permanently delete ".. fileCount .. " files!",
@@ -215,7 +213,7 @@ Console:addCommand("savePurge", "Clears the save directory", "savePurge", functi
         {text = "Cancel", func = function() State.current().window:killYourself() end},
         {text = "Delete", func = function() 
             State.current().window:killYourself() 
-            recursivelyDelete(dir)
+            recursivelyDelete("")
         end}
     })
 

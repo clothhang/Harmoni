@@ -191,4 +191,8 @@ function resultsState:draw()
     self.resultsCircle:draw()
 end
 
+function resultsState:exit()
+    love.audio.stop()
+end
+
 return resultsState

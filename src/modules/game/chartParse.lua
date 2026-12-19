@@ -17,6 +17,7 @@ function ChartParse.harmc(harmc,calculateDifficulty,playing)
 
     local chart = {}
     chart.scrollSpeedFactors = {} -- to be safe :3c
+    chart.timingGroups = {}
     chart.meta = { -- safety first!! :3c
         gameMode = "mania"
     }
@@ -34,7 +35,7 @@ function ChartParse.harmc(harmc,calculateDifficulty,playing)
         -- new section
         if Line:match("^%[.*%]$") then
             section = Line:sub(2, -2)
-            chart[section] = {}
+            chart[section] = chart[section] or {}
             goto continue
         end
 
@@ -47,6 +48,16 @@ function ChartParse.harmc(harmc,calculateDifficulty,playing)
             if not key then key = "???" end
             if not value then value = "???" end
             chart[section][key] = value
+
+        elseif section == "timingGroups" then
+            local id, initialSV = parts[1], parts[2]
+            if id and initialSV then
+                chart.timingGroups[id] = {
+                    initialSV = tonumber(initialSV),
+                    velocities = {},
+                    factors = {}
+                }
+            end
 
         elseif section == "warnings" then
             local key, value = parts[1], parts[2]
@@ -68,25 +79,36 @@ function ChartParse.harmc(harmc,calculateDifficulty,playing)
                 table.insert(chart[section], {type = type, time = tonumber(time), args = argsTable})
             end
         elseif section == "sliderVelocities" then
-            local _, startTime, multiplier = parts[1], parts[2], parts[3]
+            local _, startTime, multiplier, timingGroup = parts[1], parts[2], parts[3], parts[4]
             if startTime and multiplier then
-                table.insert(chart[section], {startTime = tonumber(startTime), multiplier = tonumber(multiplier)})
+                local point = {startTime = tonumber(startTime), multiplier = tonumber(multiplier)}
+                if timingGroup and chart.timingGroups[timingGroup] then
+                    table.insert(chart.timingGroups[timingGroup].velocities, point)
+                elseif not timingGroup then
+                    table.insert(chart[section], point)
+                end
             end
         elseif section == "scrollSpeedFactors" then
-            local _, startTime, factor = parts[1], parts[2], parts[3]
+            local _, startTime, factor, timingGroup = parts[1], parts[2], parts[3], parts[4]
             if startTime and factor then
-                table.insert(chart[section], {startTime = tonumber(startTime), multiplier = tonumber(factor)})
+                local point = {startTime = tonumber(startTime), multiplier = tonumber(factor)}
+                if timingGroup and chart.timingGroups[timingGroup] then
+                    table.insert(chart.timingGroups[timingGroup].factors, point)
+                elseif not timingGroup then
+                    table.insert(chart[section], point)
+                end
             end
 
         elseif section == "hitObjects" then
             if chart.meta.gameMode == "mania" then
-                local key, startTime, endTime, lane = parts[1], parts[2], parts[3], parts[4]
+                local key, startTime, endTime, lane, timingGroup = parts[1], parts[2], parts[3], parts[4], parts[5]
                 if key and startTime and endTime and lane then
                     table.insert(chart[section], {
                         type = key,
                         startTime = tonumber(startTime),
                         endTime = tonumber(endTime),
-                        lane = tonumber(lane)
+                        lane = tonumber(lane),
+                        timingGroup = timingGroup
                     })
                 end
             elseif chart.meta.gameMode == "slider" then

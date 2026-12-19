@@ -53,6 +53,7 @@ function maniaLane:setUpHitObjects(hitObjects)
                 self.maniaMode,
                 hitObject.initialSVTime,
                 hitObject.initialSVEndTime,
+                hitObject.timingGroup,
                 self
             ))
         end

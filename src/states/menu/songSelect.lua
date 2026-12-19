@@ -401,12 +401,26 @@ function songSelect:setupDifficultyList(path,color)
     end
 
     table.sort(difficultyButtons, function(a, b)
-        return tonumber(a.difficulty or 0) < tonumber(b.difficulty or 0)
+        local aRating = tonumber(a.difficulty)
+        local bRating = tonumber(b.difficulty)
+        aRating = aRating or math.huge
+        bRating = bRating or math.huge
+
+        if aRating == bRating then
+            local aName = tostring(a.name):lower()
+            local bName = tostring(b.name):lower()
+            if aName == bName then
+                return tostring(a.name) < tostring(b.name)
+            end
+            return aName < bName
+        end
+        return aRating < bRating
     end)
 
     for i = 1, #difficultyButtons do
         local y = i * (songButtonHeight + songButtonSpacing)
         difficultyButtons[i].y = y
+        difficultyButtons[i].x = difficultyButtonX + baseX + slope * (y - baseY)
     end
 
     function songSelect:difficultyListDraw()
@@ -417,6 +431,8 @@ function songSelect:setupDifficultyList(path,color)
 end
 
 function songSelect:loadSongs()
+    local addedSong = false
+
     while self.songChannel:peek() do
         local data = self.songChannel:pop()
         if not data then break end
@@ -461,11 +477,31 @@ function songSelect:loadSongs()
             nil,
             isNew
         ))
+        addedSong = true
 
         ::continue::
     end
 
     self.allSongsLoaded = self.loadedSongs >= self.totalSongsToLoad
+    if addedSong then
+        local selectedButton = songButtons[selectedSong]
+
+        table.sort(songButtons, function(a, b)
+            local aKey = tostring(a.name):lower():gsub("^%W+", "")
+            local bKey = tostring(b.name):lower():gsub("^%W+", "")
+            if aKey == bKey then
+                return tostring(a.name) < tostring(b.name)
+            end
+            return aKey < bKey
+        end)
+
+        for i, SongButton in ipairs(songButtons) do
+            SongButton.y = i * (songButtonHeight + songButtonSpacing)
+            if selectedButton and SongButton == selectedButton then
+                selectedSong = i
+            end
+        end
+    end
 end
 
 local function getAverageColor(imageData)
@@ -1001,7 +1037,7 @@ function songSelect:drawSongInfo(x, y, spacing)
     printFOutline({0,0,0}, 3,LocaleHandler:getText("Menu","Song By").. (self.currentSongInfo.artist or (LocaleHandler:getText("GeneralErrors", "No Artist Name"))), x, y, 1000, "left")
     y = y + SkinHandler:getFont("Menu", 31):getHeight() + spacing
 
-    printFOutline({0,0,0}, 3,LocaleHandler:getText("Menu","Charted By").. (self.currentSongInfo.creator or LocaleHandler:getText("GeneralErrors", "No Charter Name")), x,y, 1000, "left")
+    printFOutline({0,0,0}, 3,LocaleHandler:getText("Menu","Charted By").. (self.currentSongInfo.charter or LocaleHandler:getText("GeneralErrors", "No Charter Name")), x,y, 1000, "left")
     y = y + SkinHandler:getFont("Menu", 31):getHeight() + spacing
 
     love.graphics.setFont(SkinHandler:getFont("Menu", 20))

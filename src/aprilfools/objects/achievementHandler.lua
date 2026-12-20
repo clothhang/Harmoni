@@ -71,7 +71,7 @@ function AchievementHandler:new()
     create("select song", "Selected a Song in Song Select!", "common")
     create("started song", "Started your first Song!", "common")
     create("songPreloader", "Saw songPreloader do first time processing on a Song!", "rare")
-    create("maniaChartDifficultyCalculator", "Saw maniaChartDifficultyCalculator fail to calculate difficulty of a Song!", "legendary")
+    create("maniaChartDifficultyCalculator", "Saw maniaChartDifficultyCalculator fail to calculate difficulty of a Song!", "z")
 
     create("left click", "Pressed the Left Click button on the Mouse!", "common")
 

@@ -250,7 +250,8 @@ function mania:setUpChart(chartpath, chart)
         meta = parsed.meta,
         bpm = {},
         hitObjects = {},
-        scrollVelocities = {}
+        scrollVelocities = {},
+        timingGroups = parsed.timingGroups or parsed.timing_groups or {}
     }
 
     -- Setup video background if valid
@@ -288,7 +289,8 @@ function mania:setUpChart(chartpath, chart)
             type = obj.type,
             startTime = obj.startTime,
             endTime = obj.endTime,
-            lane = obj.lane
+            lane = obj.lane,
+            timingGroup = obj.timingGroup or obj.timing_group
         })
     end
 

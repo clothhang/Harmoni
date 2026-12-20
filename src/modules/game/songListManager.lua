@@ -24,6 +24,15 @@ function SongListManager.getSongList(path)
         end
     end
 
+    table.sort(songList, function(a, b)
+        local aKey = tostring(a):lower():gsub("^%W+", "")
+        local bKey = tostring(b):lower():gsub("^%W+", "")
+        if aKey == bKey then
+            return tostring(a) < tostring(b)
+        end
+        return aKey < bKey
+    end)
+
     return songList
 end
 

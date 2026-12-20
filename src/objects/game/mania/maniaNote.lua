@@ -16,7 +16,7 @@ void effect() {
 }
 ]]
 
-function maniaNote:new(startTime, endTime, lane, mode, initialSVTime, initialSVEndTime, parent)
+function maniaNote:new(startTime, endTime, lane, mode, initialSVTime, initialSVEndTime, timingGroup, parent)
     self.size = maniaNoteSize
     self.startTime = startTime
     self.endTime = endTime or startTime
@@ -36,6 +36,7 @@ function maniaNote:new(startTime, endTime, lane, mode, initialSVTime, initialSVE
 
     self.initialSVTime = initialSVTime
     self.initialSVEndTime = initialSVEndTime
+    self.timingGroup = timingGroup
 
     if self.endTime <= self.startTime then
         self.holdLength = nil
@@ -96,8 +97,8 @@ function maniaNote:getNotePosition(time, moveWithScroll)
     if States.game.gameModeManager.gameMode.ableToModscript then scrollDir = "Up" end
     local scrollSpeed = Settings:getValue("Gameplay", "Mania", "Scroll Speed")
     local multiplier = msToMulti(scrollSpeed)
-    local sfMult = self.parent.parent:getScrollSpeedFactorFromTime(self.parent.parent.currentTime)
-    local currentTime = self.parent.parent.currentTime
+    local sfMult = self.parent.parent:getScrollSpeedFactorFromTime(MusicTime, self.timingGroup)
+    local currentTime = self.parent.parent:getPositionFromTime(MusicTime, self.timingGroup)
 
     if moveWithScroll then
         local offset = (time - currentTime) * multiplier * sfMult + self.gameOverY

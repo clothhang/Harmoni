@@ -67,6 +67,8 @@ function CHE:init()
     GIF.pushLove()
     GIF.enableDrawUpdates()
     WINDOW = require("engine.modules.window")
+    markov = require("engine.lib.markov")
+    
 
     -- game stufffff :3
     maniaGrades = require("modules.gamemodes.mania.maniaGrades") -- this is here but judgments isnt because this one isnt just a table like judgements is

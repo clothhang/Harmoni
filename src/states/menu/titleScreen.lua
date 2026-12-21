@@ -117,7 +117,7 @@ function titleScreen:enter(from, resetItems, fadeIn)
         {
             label = LocaleHandler:getText("Menu", "Jukebox"), 
             --func = function() State.switch(States.aprilfools.tutorialState, "aprilfools/tutorials/fishsave.lua") end,
-            func = function() State.transition("waveDissolve", States.menu.jukebox) end, 
+            func = function() State.transition("waveDissolve", States.extra.markovBullshit) end, 
 
             color1 = {142/255,249/255,243/255,1},
             color2 = {88/255,246/255,238/255,1},

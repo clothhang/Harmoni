@@ -37,6 +37,7 @@
     lyricsDisplay = require("objects.menu.lyricsDisplay")
     lyricsRenderer = require("objects.menu.lyricsRenderer") -- haha it says ass
     jukeboxSongButton = require("objects.menu.jukeboxSongButton")
+    creditsWindow = require("objects.menu.creditsWindow")
 
     --results
     resultsCircle = require("objects.results.resultsCircle")
@@ -73,3 +74,4 @@
     settingsDropdown = require("objects.settings.dropdown")
     settingsScrollbar = require("objects.settings.scrollBar")
     settingsExitButton = require("objects.settings.exitButton")
+    menuCreditsButton = require("objects.menu.creditsButton")

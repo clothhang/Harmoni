@@ -35,7 +35,7 @@ function creditsWindow:draw()
     self.coolFuckingRectangle:draw()
 
 
-    love.graphics.setColor(0,0,0)
+    love.graphics.setColor()
     --then we draw the seperators
     for i, Sep in ipairs(self.seperator) do
         Sep:func()

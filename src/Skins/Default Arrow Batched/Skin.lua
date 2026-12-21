@@ -7,7 +7,7 @@ Skin = {   -- i need to remove lots of these tbh..
         ["HoldEnd Size"] = 125,
         ["Receptor Size"] = 125,
 
-        ["Judgement Size"] = 1.25,
+        ["Judgement Size"] = 1,
         ["Judgement Y Offset"] = getScreenCenter().y,
         ["Judgement X Offset"] = getScreenCenter().x,
 

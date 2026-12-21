@@ -54,6 +54,7 @@ function maniaLane:setUpHitObjects(hitObjects)
                 hitObject.initialSVTime,
                 hitObject.initialSVEndTime,
                 hitObject.timingGroup,
+                self.parent.parent.bpmHandler:getBPMAtTime(hitObject.startTime),
                 self
             ))
         end

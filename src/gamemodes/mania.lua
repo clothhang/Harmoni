@@ -98,7 +98,6 @@ function mania:new(chart, parent, fullChart, mods)
     self.laneYOffset = 30
     self.song = love.audio.newSource(self.chartPath .. "/" .. self.chart.meta.audioFile, "static")
     self.song:setLooping(false)
-    self.playField = {maniaPlayField(self.chart, self)}
 
     mania.judgements = require("modules.gamemodes.mania.maniaJudgements")
 
@@ -108,6 +107,16 @@ function mania:new(chart, parent, fullChart, mods)
     self.ableToModscript = false
 
     self:setUpObjects()
+    self.playField = {maniaPlayField(self.chart, self)}
+    local songLength = self.song and self.song:getDuration("seconds") or 0
+    self.timeRemaingBar = UITimeRemaing(
+        0, self.playField[1].endNoteTime,
+        0, baseScreenRatio.y - 50,
+        baseScreenRatio.x,
+        self,
+        5, -5, 5, 30
+    )
+
     self.pauseButtonWidth = 800
     self.pauseButtonHeight = 200
 
@@ -200,6 +209,10 @@ function mania:setUpObjects()
     self.HUD = maniaHUD(self)
     self.bpmHandler = require("modules.game.bpm")
     self:resetBpmShit(0)
+    self.bpmHandler.bpmChanges = {}
+    for _, BpmChange in ipairs(self.chart.bpm) do
+        table.insert(self.bpmHandler.bpmChanges, {startTime = BpmChange.startTime, bpm = BpmChange.bpm})
+    end
 
     self.comboAlert = maniaComboAlert(SkinHandler:getParam("Combo Alert Start X"), SkinHandler:getParam("Combo Alert Start Y"), 300, 100, SkinHandler:getParam("Combo Alert Target X"), SkinHandler:getParam("Combo Alert Target Y"))
 
@@ -209,16 +222,6 @@ function mania:setUpObjects()
     self.judgementCount:sendJudgements(self.judgements)
 
     self.countdownBar = countdownBar(baseScreenRatio.x/2, baseScreenRatio.y/2-50, 500, 20, 1.5)
-
-    local songLength = self.song and self.song:getDuration("seconds") or 0
-    print(type(self.playField[1].endNoteTime))
-    self.timeRemaingBar = UITimeRemaing(
-        0, self.playField[1].endNoteTime,
-        0, baseScreenRatio.y - 50,
-        baseScreenRatio.x,
-        self,
-        5, -5, 5, 30
-    )
 
     self.judgementObject = maniaJudgement(
         SkinHandler:getParam("Judgement X Offset"),

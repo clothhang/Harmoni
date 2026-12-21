@@ -11,7 +11,7 @@ function titleScreen:enter(from, resetItems, fadeIn)
         self.bpmHandler = require("modules.game.bpm")
 
 
-    for _, song in ipairs(self.songList) do
+    for i, song in ipairs(self.songList) do
         local diffList = SongListManager.getDifficultyList(musicPath .. song)
 
         if diffList[1] and love.filesystem.getInfo(musicPath .. song .. "/" .. diffList[1], "file") then
@@ -22,9 +22,9 @@ function titleScreen:enter(from, resetItems, fadeIn)
 
                 if songInfo.audioFile and love.filesystem.getInfo(musicPath .. song .. "/" .. songInfo.audioFile, "file") then
                     table.insert(songsWithAudio, {
-                        index = #validSongs,
+                        index = i,
                         info = songInfo,
-                        path = musicPath .. song .. "/" .. songInfo.audioFile
+                        path = musicPath .. song .. "/" .. songInfo.audioFile,
                     })
                 end
             end

@@ -1,0 +1,156 @@
+Notes = {
+        ["4K"] = {
+            ["4th"] = {
+                ["Left"] = newImage("NOTES/4th-NoteLeft.png"),
+                ["Down"] = newImage("NOTES/4th-NoteDown.png"),
+                ["Right"] = newImage("NOTES/4th-NoteRight.png"),
+                ["Up"] = newImage("NOTES/4th-NoteUp.png"),
+            }
+        ["4K"] = {
+            ["8th"] = {
+                ["Left"] = newImage("NOTES/8th-NoteLeft.png"),
+                ["Down"] = newImage("NOTES/8th-NoteDown.png"),
+                ["Right"] = newImage("NOTES/8th-NoteRight.png"),
+                ["Up"] = newImage("NOTES/8th-NoteUp.png"),
+            }
+        ["4K"] = {
+            ["12th"] = {
+                ["Left"] = newImage("NOTES/12th-NoteLeft.png"),
+                ["Down"] = newImage("NOTES/12th-NoteDown.png"),
+                ["Right"] = newImage("NOTES/12th-NoteRight.png"),
+                ["Up"] = newImage("NOTES/12th-NoteUp.png"),
+            }
+        ["4K"] = {
+            ["16th"] = {
+                ["Left"] = newImage("NOTES/16th-NoteLeft.png"),
+                ["Down"] = newImage("NOTES/16th-NoteDown.png"),
+                ["Right"] = newImage("NOTES/16th-NoteRight.png"),
+                ["Up"] = newImage("NOTES/16th-NoteUp.png"),
+            }
+        ["4K"] = {
+            ["24th"] = {
+                ["Left"] = newImage("NOTES/24th-NoteLeft.png"),
+                ["Down"] = newImage("NOTES/24th-NoteDown.png"),
+                ["Right"] = newImage("NOTES/24th-NoteRight.png"),
+                ["Up"] = newImage("NOTES/24th-NoteUp.png"),
+            }
+        ["4K"] = {
+            ["48th"] = {
+                ["Left"] = newImage("NOTES/48th-NoteLeft.png"),
+                ["Down"] = newImage("NOTES/48th-NoteDown.png"),
+                ["Right"] = newImage("NOTES/48th-NoteRight.png"),
+                ["Up"] = newImage("NOTES/48th-NoteUp.png"),
+            }
+        ["4K"] = {
+            ["64th"] = {
+                ["Left"] = newImage("NOTES/64th-NoteLeft.png"),
+                ["Down"] = newImage("NOTES/64th-NoteDown.png"),
+                ["Right"] = newImage("NOTES/64th-NoteRight.png"),
+                ["Up"] = newImage("NOTES/64th-NoteUp.png"),
+            }
+            ["32nd"] = {
+                ["Left"] = newImage("NOTES/32nd-NoteLeft.png"),
+                ["Down"] = newImage("NOTES/32nd-NoteDown.png"),
+                ["Right"] = newImage("NOTES/32nd-NoteRight.png"),
+                ["Up"] = newImage("NOTES/32nd-NoteUp.png"),
+            }
+        },
+            ["192nd"] = {
+                ["Left"] = newImage("NOTES/192nd-NoteLeft.png"),
+                ["Down"] = newImage("NOTES/192nd-NoteDown.png"),
+                ["Right"] = newImage("NOTES/192nd-NoteRight.png"),
+                ["Up"] = newImage("NOTES/192nd-NoteUp.png"),
+            }
+        },
+    },
+        ["7K"] = {
+            ["4th"] = {
+                ["Left1"] = newImage("NOTES/4th-NoteLeft.png"),
+                ["Down"] = newImage("NOTES/4th-NoteDown.png"),
+                ["Left2"] = newImage("NOTES/4th-NoteLeft.png"),
+                ["Center"] = newImage("NOTES/4th-NoteUp.png"),
+                ["Right1"] = newImage("NOTES/4th-NoteRight.png"),
+                ["Up"] = newImage("NOTES/4th-NoteUp.png"),
+                ["Right2"] = newImage("NOTES/4th-NoteRight.png"),
+            }
+        ["7K"] = {
+            ["8th"] = {
+                ["Left1"] = newImage("NOTES/8th-NoteLeft.png"),
+                ["Down"] = newImage("NOTES/8th-NoteDown.png"),
+                ["Left2"] = newImage("NOTES/8th-NoteLeft.png"),
+                ["Center"] = newImage("NOTES/8th-NoteUp.png"),
+                ["Right1"] = newImage("NOTES/8th-NoteRight.png"),
+                ["Up"] = newImage("NOTES/8th-NoteUp.png"),
+                ["Right2"] = newImage("NOTES/8th-NoteRight.png"),
+            }
+        ["7K"] = {
+            ["12th"] = {
+                ["Left1"] = newImage("NOTES/12th-NoteLeft.png"),
+                ["Down"] = newImage("NOTES/12th-NoteDown.png"),
+                ["Left2"] = newImage("NOTES/12th-NoteLeft.png"),
+                ["Center"] = newImage("NOTES/12th-NoteUp.png"),
+                ["Right1"] = newImage("NOTES/12th-NoteRight.png"),
+                ["Up"] = newImage("NOTES/12th-NoteUp.png"),
+                ["Right2"] = newImage("NOTES/12th-NoteRight.png"),
+            }
+        ["7K"] = {
+            ["16th"] = {
+                ["Left1"] = newImage("NOTES/16th-NoteLeft.png"),
+                ["Down"] = newImage("NOTES/16th-NoteDown.png"),
+                ["Left2"] = newImage("NOTES/16th-NoteLeft.png"),
+                ["Center"] = newImage("NOTES/16th-NoteUp.png"),
+                ["Right1"] = newImage("NOTES/16th-NoteRight.png"),
+                ["Up"] = newImage("NOTES/16th-NoteUp.png"),
+                ["Right2"] = newImage("NOTES/16th-NoteRight.png"),
+            }
+        ["7K"] = {
+            ["24th"] = {
+                ["Left1"] = newImage("NOTES/24th-NoteLeft.png"),
+                ["Down"] = newImage("NOTES/24th-NoteDown.png"),
+                ["Left2"] = newImage("NOTES/24th-NoteLeft.png"),
+                ["Center"] = newImage("NOTES/24th-NoteUp.png"),
+                ["Right1"] = newImage("NOTES/24th-NoteRight.png"),
+                ["Up"] = newImage("NOTES/24th-NoteUp.png"),
+                ["Right2"] = newImage("NOTES/24th-NoteRight.png"),
+            }
+        ["7K"] = {
+            ["48th"] = {
+                ["Left1"] = newImage("NOTES/48th-NoteLeft.png"),
+                ["Down"] = newImage("NOTES/48th-NoteDown.png"),
+                ["Left2"] = newImage("NOTES/48th-NoteLeft.png"),
+                ["Center"] = newImage("NOTES/48th-NoteUp.png"),
+                ["Right1"] = newImage("NOTES/48th-NoteRight.png"),
+                ["Up"] = newImage("NOTES/48th-NoteUp.png"),
+                ["Right2"] = newImage("NOTES/48th-NoteRight.png"),
+            }
+        ["7K"] = {
+            ["64th"] = {
+                ["Left1"] = newImage("NOTES/64th-NoteLeft.png"),
+                ["Down"] = newImage("NOTES/64th-NoteDown.png"),
+                ["Left2"] = newImage("NOTES/64th-NoteLeft.png"),
+                ["Center"] = newImage("NOTES/64th-NoteUp.png"),
+                ["Right1"] = newImage("NOTES/64th-NoteRight.png"),
+                ["Up"] = newImage("NOTES/64th-NoteUp.png"),
+                ["Right2"] = newImage("NOTES/64th-NoteRight.png"),
+            }
+            ["32nd"] = {
+                ["Left1"] = newImage("NOTES/32nd-NoteLeft.png"),
+                ["Down"] = newImage("NOTES/32nd-NoteDown.png"),
+                ["Left2"] = newImage("NOTES/32nd-NoteLeft.png"),
+                ["Center"] = newImage("NOTES/32nd-NoteUp.png"),
+                ["Right1"] = newImage("NOTES/32nd-NoteRight.png"),
+                ["Up"] = newImage("NOTES/32nd-NoteUp.png"),
+                ["Right2"] = newImage("NOTES/32nd-NoteRight.png"),
+            }
+        },
+            ["192nd"] = {
+                ["Left1"] = newImage("NOTES/192nd-NoteLeft.png"),
+                ["Down"] = newImage("NOTES/192nd-NoteDown.png"),
+                ["Left2"] = newImage("NOTES/192nd-NoteLeft.png"),
+                ["Center"] = newImage("NOTES/192nd-NoteUp.png"),
+                ["Right1"] = newImage("NOTES/192nd-NoteRight.png"),
+                ["Up"] = newImage("NOTES/192nd-NoteUp.png"),
+                ["Right2"] = newImage("NOTES/192nd-NoteRight.png"),
+            }
+        },
+    },

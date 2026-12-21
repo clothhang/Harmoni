@@ -20,6 +20,7 @@ local function round(x) return math.floor(x + 0.5) end
 local ROWS_PER_MEASURE = beat.ROWS_PER_BEAT * beat.BEATS_PER_MEASURE
 
 function beat.fromMS(ms, bpmChanges)
+    if bpmChanges == nil then return 0 end
     -- takes all previous bpm changes into account and returns the beat position of the given time in milliseconds
     local bpm = bpmChanges[1].bpm
 

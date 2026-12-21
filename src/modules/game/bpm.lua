@@ -11,6 +11,8 @@ function bpmHandler:init()
     self.fullBeatTime = 0
 
     self.beatHitOnFrame = false
+
+    self.bpmChanges = {} -- formatted like {startTime = 0, bpm = 120}
 end
 
 function bpmHandler:setBpm(bpm)
@@ -26,6 +28,18 @@ end
 
 function bpmHandler:getTimeToNextBeat()
     return self.nextBeatTime - self.currentMusicTime
+end
+
+function bpmHandler:getBPMAtTime(time)
+    local bpm = self.bpm
+    for _, change in ipairs(self.bpmChanges) do
+        if time >= change.startTime then
+            bpm = change.bpm
+        else
+            break
+        end
+    end
+    return bpm
 end
 
 function bpmHandler:update(dt)

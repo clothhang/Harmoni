@@ -100,6 +100,7 @@ function love.load(args)
     CaptionParser = require("modules.game.captionParser")
     Point = require("modules.math.Point")
     Metaballs = require("modules.metaballs")
+    beatMath = require("modules.math.Beat")
 
     ReplayData = require("modules.game.data.replayData")
     ReplaySystem = require("modules.game.replaySystem")

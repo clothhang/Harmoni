@@ -16,7 +16,7 @@ void effect() {
 }
 ]]
 
-function maniaNote:new(startTime, endTime, lane, mode, initialSVTime, initialSVEndTime, timingGroup, parent)
+function maniaNote:new(startTime, endTime, lane, mode, initialSVTime, initialSVEndTime, timingGroup, bpm, parent)
     self.size = maniaNoteSize
     self.startTime = startTime
     self.endTime = endTime or startTime
@@ -28,15 +28,22 @@ function maniaNote:new(startTime, endTime, lane, mode, initialSVTime, initialSVE
     self.laneCountString = tostring(self.laneCount) .. "K"
     self.laneString = self:getLaneString()
 
-    self.image = SkinHandler:getImage("Notes", self.laneCountString, self.laneString)
-
+    
     self.x = getPositionFromLane(tonumber(self.parent.parent.chart.meta.laneCount), lane)
     self.y = self.startTime + (MusicTime or 0)
     self.endY = self.endTime + (MusicTime or 0)
-
+    
     self.initialSVTime = initialSVTime
     self.initialSVEndTime = initialSVEndTime
     self.timingGroup = timingGroup
+    
+    self.quantType = beatMath.getNoteQuantFromMS(self.startTime, self.parent.parent.chart.bpm)
+    if SkinHandler:getParam("Quantization") then
+        self.image = SkinHandler:getImage("Notes", self.laneCountString, beatMath.quantTypeToName(self.quantType), self.laneString) 
+    else
+        self.image = SkinHandler:getImage("Notes", self.laneCountString, self.laneString)
+    end
+    
 
     if self.endTime <= self.startTime then
         self.holdLength = nil
@@ -52,7 +59,6 @@ function maniaNote:new(startTime, endTime, lane, mode, initialSVTime, initialSVE
         self.holdPixelHeight = 1
         self.endY = self.startTime + self.holdLength + (MusicTime or 0)
     end
-
 
     self.gameOverX, self.gameOverY = 0,0
     self.rotation = 0
@@ -215,6 +221,76 @@ function maniaNote:draw()
         end
 
         return
+    else
+        if self.holdAsset and self.holdEndAsset then
+            local hw, hh = self.holdAsset:getDimensions()
+            local tailW, tailH = self.holdEndAsset:getDimensions()
+
+            local noteY = self.y
+            if scrollDir == "Up" then
+                noteY = noteY - 70
+            else
+                noteY = noteY + 70
+            end
+
+            local midY = (noteY + self.endY) / 2
+            local bodyHeight = math.abs(self.endY - noteY) - tailH / 2
+            local passed = (
+                (scrollDir == "Down" and midY > self.parent.y)
+                or
+                (scrollDir == "Up" and midY < self.parent.y)
+            )
+
+            if not passed then
+                love.graphics.setColor(1, 1, 1, self.alpha * self.stealthOpacity)
+                love.graphics.draw(
+                    self.holdAsset,
+                    self.x,
+                    midY,
+                    0,
+                    self.size / hw,
+                    bodyHeight / hh,
+                    hw / 2,
+                    hh / 2
+                )
+
+                love.graphics.draw(
+                    self.holdEndAsset,
+                    self.x,
+                    self.endY,
+                    0,
+                    self.size / tailW,
+                    (self.size / tailH) * (scrollDir == "Down" and -1 or 1),
+                    tailW / 2,
+                    tailH / 2
+                )
+            end
+        end
+
+        if self.image then
+            local w, h = self.image:getDimensions()
+            love.graphics.setColor(1, 1, 1, self.alpha * self.stealthOpacity)
+            love.graphics.draw(
+                self.image,
+                self.x + self.gameOverX,
+                self.y + self.gameOverY,
+                0,
+                self.size / w,
+                self.size / h,
+                w / 2,
+                h / 2
+            )
+        end
+
+        if self.debug then
+            love.graphics.setColor(1, 0, 0)
+            love.graphics.setLineWidth(2)
+            love.graphics.line(self.x - 200, self.y, self.x + 200, self.y)
+            love.graphics.setColor(1, 1, 1)
+            love.graphics.setLineWidth(1)
+        end
+
+        return
     end
 
     local ogX, ogY = self.x, self.y
@@ -225,14 +301,20 @@ function maniaNote:draw()
     elseif noteBatch then
         graphic = noteBatch:getTexture()
     else
-        graphic = self.holdAsset
+        graphic = self.image
     end
 
     love.graphics.setColor(1, 1, 1, self.alpha * self.stealthOpacity)
 
     if self.holdLength then
-        local _, _, hw, hh = self.holdAsset:getViewport()
-        local _, _, tailW, tailH = self.holdEndAsset:getViewport()
+        local _, _, hw, hh-- = self.holdAsset:getViewport()
+        local _, _, tailW, tailH-- = self.holdEndAsset:getViewport()
+        if not self.holdAsset.getViewport then
+            hw, hh = self.holdAsset:getDimensions()
+        end
+        if not self.holdEndAsset.getViewport then
+            tailW, tailH = self.holdEndAsset:getDimensions()
+        end
 
         if scrollDir == "Up" then
             ogY = ogY - 70
@@ -256,31 +338,58 @@ function maniaNote:draw()
             love.graphics.setShader(stealthShader)
             stealthShader:send("white", self.stealthWhite)
 
-            love.graphics.draw(
-                graphic,
-                self.holdAsset,
-                self.x,
-                midY,
-                0,
-                self.size / hw,
-                bodyHeight / hh,
-                hw / 2,
-                hh / 2
-            )
+            if self.holdAsset.getViewport then
+                love.graphics.draw(
+                    graphic,
+                    self.holdAsset,
+                    self.x,
+                    midY,
+                    0,
+                    self.size / hw,
+                    bodyHeight / hh,
+                    hw / 2,
+                    hh / 2
+                )
+            else
+                love.graphics.draw(
+                    self.holdAsset,
+                    self.x,
+                    midY,
+                    0,
+                    self.size / hw,
+                    bodyHeight / hh,
+                    hw / 2,
+                    hh / 2
+                )
+            end
+            
 
             local flipsY = scrollDir == "Down"
 
-            love.graphics.draw(
-                graphic,
-                self.holdEndAsset,
-                self.x,
-                self.endY,
-                0,
-                self.size / tailW,
-                (self.size / tailH) * (flipsY and -1 or 1),
-                tailW / 2,
-                tailH / 2
-            )
+            if self.holdEndAsset.getViewport then
+                love.graphics.draw(
+                    graphic,
+                    self.holdEndAsset,
+                    self.x,
+                    self.endY,
+                    0,
+                    self.size / tailW,
+                    (self.size / tailH) * (flipsY and -1 or 1),
+                    tailW / 2,
+                    tailH / 2
+                )
+            else
+                love.graphics.draw(
+                    self.holdEndAsset,
+                    self.x,
+                    self.endY,
+                    0,
+                    self.size / tailW,
+                    (self.size / tailH) * (flipsY and -1 or 1),
+                    tailW / 2,
+                    tailH / 2
+                )
+            end
 
             love.graphics.setShader(lastShader)
         end
@@ -292,7 +401,12 @@ function maniaNote:draw()
         end
     end
 
-    local _, _, w, h = self.image:getViewport()
+    local _, _, w, h
+    if self.image.getViewport then
+        _, _, w, h = self.image:getViewport()
+    else
+        w, h = self.image:getDimensions()
+    end
 
     self.scale.x = self.size / w
     self.scale.y = self.size / h

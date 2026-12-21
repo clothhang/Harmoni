@@ -253,6 +253,16 @@ function SkinHandler:getImage(...)
     return b
 end
 
+
+function SkinHandler:loadImageFromPath(path)
+    if love.filesystem.getInfo(self.__path .. "/" .. path, "file") then
+        return love.graphics.newImage(self.__path .. "/" .. path)
+    else
+        print("Image not found: " .. path)
+        return nil
+    end
+end
+
 function SkinHandler:getBatch(name)
     if self.batches[name] then
         return self.batches[name]

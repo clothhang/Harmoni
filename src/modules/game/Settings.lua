@@ -189,6 +189,7 @@ Settings.SettingsTable = {
                 options = {
                     "Default Arrow",
                     "Default Arrow Batched",
+                    "Default Arrow Quant",
                 },
                 value = "Default Arrow Batched",
                 defaultValue = "Default Arrow Batched",

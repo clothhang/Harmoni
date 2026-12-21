@@ -818,7 +818,7 @@ function songSelect:loadAudio(path)  -- this needs to be threaded but im stupid
     -- we set the song to loop, and just check if its before the preview time, if it does, we seek to the preview time, itll play till the end, loop, then seek again
     self.currentAudio:setLooping(true)
 
-    self.currentAudio:seek(self.currentLoopPoint/1000)
+    self.currentAudio:seek(math.abs(self.currentLoopPoint/1000))
 end
 
 

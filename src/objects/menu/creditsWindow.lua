@@ -30,37 +30,36 @@ function creditsWindow:draw()
     end, "replace", 1)
     love.graphics.setStencilTest("equal",1)
 
-
     -- first we draw the cool fucking rectangle. its really cool so we draw it first 
     self.coolFuckingRectangle:draw()
 
-
-    love.graphics.setColor()
+    love.graphics.setColor(31/255,32/255,34/255,1)
     --then we draw the seperators
     for i, Sep in ipairs(self.seperator) do
         Sep:func()
     end
 
+    local o
     -- now the window title bar
-    local o = self.titlebar
+    o = self.titlebar
     love.graphics.rectangle("fill",o.x,o.y,o.width,o.height)
 
     -- large pfp
-    local o = self.largePFP
+    o = self.largePFP
     love.graphics.rectangle("fill",o.x,o.y,o.width,o.height)
 
     -- strreaming on 
-    local o = self.streamingOn
+    o = self.streamingOn
     love.graphics.rectangle("fill",o.x,o.y,o.width,o.height)
 
     -- album art
-    local o = self.albumArt
+    o = self.albumArt
     love.graphics.rectangle("fill",o.x,o.y,o.width,o.height)
 
     -- close button
-    local o = self.close
+    o = self.close
+    love.graphics.setColor(rgb({237,102,92}))
     love.graphics.rectangle("fill",o.x,o.y,o.width,o.height)
-
 
     love.graphics.setColor(1,1,1)
     love.graphics.setStencilTest()

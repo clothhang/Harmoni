@@ -374,6 +374,7 @@ function songSelect:setupDifficultyList(path,color)
         if songInfo then
             local y = i * (songButtonHeight + songButtonSpacing)
             local x = difficultyButtonX + baseX + slope * (y - baseY) 
+            print(songButtonHeight)
             table.insert(difficultyButtons,
                 menuSongButton(
                     self,
@@ -397,6 +398,20 @@ function songSelect:setupDifficultyList(path,color)
                     songInfo.difficulty
                 )
             )
+            print(songButtonHeight)
+
+            if i == #difficultyList then
+                table.insert(difficultyButtons,
+                    menuCreditsButton(
+                    self,
+                    songButtonWidth,
+                    songButtonHeight,
+                    x,
+                    y,
+                    "Credits"
+                )
+                )
+            end
         end
     end
 
@@ -417,17 +432,21 @@ function songSelect:setupDifficultyList(path,color)
         return aRating < bRating
     end)
 
+
     for i = 1, #difficultyButtons do
         local y = i * (songButtonHeight + songButtonSpacing)
         difficultyButtons[i].y = y
         difficultyButtons[i].x = difficultyButtonX + baseX + slope * (y - baseY)
     end
 
+    
     function songSelect:difficultyListDraw()
         for _, DifficultyButton in ipairs(difficultyButtons) do
             DifficultyButton:draw()
         end
     end
+
+    
 end
 
 function songSelect:loadSongs()
@@ -657,6 +676,7 @@ function songSelect:update(dt, onlyHandleSongs)
 
 
         if self.window then self.window:update(dt) end
+        if self.creditsWindow then self.creditsWindow:update(dt) end
 
         if self.previousSong then self.previousSong:setVolume(self.previousAudioVolume or 0) end
         if self.currentAudio then self.currentAudio:setVolume(self.currentAudioVolume or 1) end
@@ -871,6 +891,12 @@ function songSelect:checkForDifficultyButtonClicks()
             if Input:pressed("menuClickLeft") then
                 --selectedSong = i
                 buttonInfo = SongButton:onClick()
+                -- first we check if the button was even a difficulty, or if it was smth else
+                    if buttonInfo.type == "credits" then
+                        self.creditsWindow = creditsWindow()
+                        return
+                    end
+                    
                     local switchStateFunc = function()
                         if songButtons[selectedSong].isNew then songButtons[selectedSong].isNew = false end
                         self:switchToPlaystate(buttonInfo)
@@ -993,36 +1019,14 @@ function songSelect:draw(dt)
     self.logoH:draw()
 
     if self.window then self.window:draw() end
+    if self.creditsWindow then self.creditsWindow:draw() end
+    
 
 
     menuSongButton:resetCounts()
 end
 
 function songSelect:drawSongInfo(x, y, spacing)
-    --[[
-    love.graphics.setColor(0,0,0)
-
-    local originalX, originalY = x,y
-    love.graphics.setFont(SkinHandler:getFont("Menu", 75))
-    love.graphics.printf(self.currentSongInfo.name or (LocaleHandler:getText("GeneralErrors", "No Song Name")), x, y, 2000, "left")
-    y = y + SkinHandler:getFont("Menu", 75):getHeight() + spacing
-
-    love.graphics.setFont(SkinHandler:getFont("Menu", 30))
-    love.graphics.printf(LocaleHandler:getText("Menu","Song By").. (self.currentSongInfo.artist or (LocaleHandler:getText("GeneralErrors", "No Artist Name"))), x, y, 1000, "left")
-    y = y + SkinHandler:getFont("Menu", 30):getHeight() + spacing
-
-    love.graphics.printf(LocaleHandler:getText("Menu","Charted By").. (self.currentSongInfo.charter or LocaleHandler:getText("GeneralErrors", "No Charter Name")), x,y, 1000, "left")
-    y = y + SkinHandler:getFont("Menu", 30):getHeight() + spacing
-
-    love.graphics.setFont(SkinHandler:getFont("Menu", 20))
-    love.graphics.printf(LocaleHandler:getText("Menu", "Length") .. LocaleHandler:getText("Misc", "Placeholder"), x, y, 1000, "left")
-    y = y + SkinHandler:getFont("Menu", 30):getHeight() + spacing
-
-    love.graphics.printf(LocaleHandler:getText("Menu","BPM") .. (self.currentSongInfo.bpm or LocaleHandler:getText("GeneralErrors", "unknown")), x, y, 1000, "left")
-    y = y + SkinHandler:getFont("Menu", 30):getHeight() + spacing
-
-    love.graphics.printf(LocaleHandler:getText("Menu","LN%") .. LocaleHandler:getText("Misc", "Placeholder"), x, y, 1000, "left")
-    --]]
 
     -- now we do all that shit again but slightly different yay !!!!!1!!!!!!!!!
 

@@ -16,7 +16,8 @@ return {
     },
     extra = {
         america = require("states.extra.america"),
-        markus = require("states.extra.markus")
+        markus = require("states.extra.markus"),
+        markovBullshit = require("states.extra.markovBullshit")
     },
     aprilfools = {
         tutorialState = require("aprilfools.states.tutorial"),

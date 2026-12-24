@@ -47,23 +47,25 @@ function titleScreen:enter(from, resetItems, fadeIn)
     local songSelect = States.menu.songSelect
 
     if songSelect.currentPlayingSong then
-        self.selectedSong = songSelect.currentPlayingSong
+        self.selectedSong = songSelect.currentPlayingSongPath or songSelect.currentPlayingSong
         self.currentSongInfo = songSelect.currentSongInfo or {}
         self:resetBpmShit(self.currentSongInfo.bpm or 100)
 
     elseif #songsWithAudio > 0 then
         local selected = songsWithAudio[love.math.random(1, #songsWithAudio)]
 
-        self.selectedSong = selected.index
+        self.selectedSong = selected.path
         self.currentSongInfo = selected.info
 
-        songSelect.currentLoopPoint = 0 -- this is a hack but it works so im not changing it
+        songSelect.currentLoopPoint = tonumber(selected.info.songPreviewTime) or 0
         songSelect.currentAudio = love.audio.newSource(selected.path, "stream")
         songSelect.currentAudio:setVolume(1)
         songSelect.currentAudio:setLooping(true)
+        songSelect.currentAudio:seek(math.abs(songSelect.currentLoopPoint / 1000))
         songSelect.currentAudioVolume = 1
         songSelect.previousAudioVolume = 0
         songSelect.currentPlayingSong = selected.index
+        songSelect.currentPlayingSongPath = selected.path
         songSelect.currentSongInfo = selected.info
         songSelect.currentAudio:play()
         self:resetBpmShit(self.currentSongInfo.bpm or 100)

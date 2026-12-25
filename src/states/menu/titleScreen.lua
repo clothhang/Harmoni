@@ -39,7 +39,7 @@ function titleScreen:enter(from, resetItems, fadeIn)
 
     self.logoShader = love.graphics.newShader("shaders/logo-effect.glsl")
     self.logoShader:send("iResolution", {self.images["logo fill"].image:getWidth(), self.images["logo fill"].image:getHeight(), 0})
-
+    self.logoCanvas = love.graphics.newCanvas(2560, 1440)
    -- GlobalNotificationsHandler:addNotification("Test error", "error")
   --  GlobalNotificationsHandler:addNotification("Test warning", "warning")
    -- GlobalNotificationsHandler:addNotification("Test info", "info")
@@ -660,7 +660,10 @@ function titleScreen:draw()
 end
 
 function titleScreen:drawLogo()
-
+    local last = love.graphics.getCanvas()
+    if self.logoCanvas then
+        love.graphics.setCanvas({self.logoCanvas, stencil = true})
+    end
     love.graphics.push()
     love.graphics.translate(baseScreenRatio.x/2, baseScreenRatio.y/2-350)
     love.graphics.scale(1+(self.logoBeatSizeIncrease or 0),1+(self.logoBeatSizeIncrease or 0))
@@ -685,8 +688,12 @@ function titleScreen:drawLogo()
     ---@diagnostic disable-next-line: need-check-nil
     local fullLogoFillCenterX, fullLogoFillCenterY = fullLogoFill:getWidth()/2, fullLogoFill:getHeight()/2
 
-    love.graphics.setShader(self.logoShader)
     love.graphics.draw(fullLogoFill, baseScreenRatio.x/2, baseScreenRatio.y/2-350, 0, logoSize, logoSize, fullLogoFillCenterX, fullLogoFillCenterY)
+    love.graphics.setCanvas({last, stencil = true})
+    love.graphics.setShader(self.logoShader)
+    if self.logoCanvas then
+        love.graphics.draw(self.logoCanvas)
+    end
     love.graphics.setShader()
     love.graphics.setStencilTest()
 

@@ -140,7 +140,7 @@ function songPreloader:draw()
         progress = math.min(100, math.floor(((self.currentIndex - 1) / #self.songList) * 100))
     end
 
-    msg = self.songDifficultiesDone and "Loaded! :3" or (progress .. "%")
+    msg = self.songDifficultiesDone and "maybe?" or (progress .. "%")
 
     if aprilFools then
         msg = "0%"

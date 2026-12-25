@@ -108,6 +108,8 @@ function mania:new(chart, parent, fullChart, mods)
 
     self:setUpObjects()
     self.playField = {maniaPlayField(self.chart, self)}
+
+
     local songLength = self.song and self.song:getDuration("seconds") or 0
     self.timeRemaingBar = UITimeRemaing(
         0, self.playField[1].endNoteTime,
@@ -118,7 +120,7 @@ function mania:new(chart, parent, fullChart, mods)
     )
 
     self.pauseButtonWidth = 800
-    self.pauseButtonHeight = 200
+    self.pauseButtonHeight = 200 
 
     self.pauseButtons = {
         {text = "Resume", subtext = "Don't quit!", func = function() self:unpause() end, width = self.pauseButtonWidth, height = self.pauseButtonHeight, x = baseScreenRatio.x/2, y = baseScreenRatio.y/2-300, color = rgb({79,240,141}), liquidAssX = 0, liquidAssY = 0},   -- old harmoni ahh code 🥀

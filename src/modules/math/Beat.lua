@@ -70,12 +70,15 @@ function beat.quantTypeToName(t)
 end
 
 function beat.getNoteQuant(b)
+  
     local row = round(b * 48)
+  --[[
     print(
         b, b*48, row,
         row % (ROWS_PER_MEASURE / 4), row % (ROWS_PER_MEASURE / 8), row % (ROWS_PER_MEASURE / 12), row % (ROWS_PER_MEASURE / 16), row % (ROWS_PER_MEASURE / 24), row % (ROWS_PER_MEASURE / 32), row % (ROWS_PER_MEASURE / 48), row % (ROWS_PER_MEASURE / 64),
         row % (ROWS_PER_MEASURE / 192)
     )
+    --]]
     local quantizations = {
         { beat.QUANT_TYPE.NOTE_4TH, row % (ROWS_PER_MEASURE / 4) },
         { beat.QUANT_TYPE.NOTE_8TH, row % (ROWS_PER_MEASURE / 8) },

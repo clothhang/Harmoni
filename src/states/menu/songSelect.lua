@@ -408,7 +408,8 @@ function songSelect:setupDifficultyList(path,color)
                     songButtonHeight,
                     x,
                     y,
-                    "Credits"
+                    "Credits",
+                    path
                 )
                 )
             end
@@ -893,7 +894,19 @@ function songSelect:checkForDifficultyButtonClicks()
                 buttonInfo = SongButton:onClick()
                 -- first we check if the button was even a difficulty, or if it was smth else
                     if buttonInfo.type == "credits" then
-                        self.creditsWindow = creditsWindow()
+                        for i, whatever in pairs(buttonInfo) do
+                            print(i, whatever)
+                        end
+                        local creditsData
+                        -- now we check if the song has a valid credits file 
+                        --(later we will add smth to check for a credits file BEFORE even adding the credits button to the diff list)
+                        if love.filesystem.getInfo(buttonInfo.path .. "/credits.lua", "file") then
+                            print(buttonInfo.path .. "/credits.lua")
+                            creditsData = love.filesystem.load(buttonInfo.path .. "/credits.lua")()
+                        end
+                        if not creditsData then goto continue end
+                        self.creditsWindow = creditsWindow(creditsData, buttonInfo.path)
+                        ::continue::
                         return
                     end
                     

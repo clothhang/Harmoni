@@ -105,6 +105,7 @@ Language = {
         ["Headphones Recommended"] = "Headphones Recommended!",
         ["Headphones Better"] = "The composers worked hard on these songs,\nand they sound better with headphones.\n\nSo use them.",
         ["Screenshot Captured"] = "Click here to open screenshot",
+        ["Streaming On"] = "Streaming On"
     },
     easterEggs = {
         ["Stop Clicking Circles"] =  "Stop clicking circles!!",

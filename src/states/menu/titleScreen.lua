@@ -116,8 +116,8 @@ function titleScreen:enter(from, resetItems, fadeIn)
         },
         {
             label = LocaleHandler:getText("Menu", "Jukebox"), 
-            --func = function() State.switch(States.aprilfools.tutorialState, "aprilfools/tutorials/fishsave.lua") end,
-            func = function() State.transition("waveDissolve", States.extra.markovBullshit) end, 
+            func = function() State.switch(States.aprilfools.tutorialState, "aprilfools/tutorials/fishsave.lua") end,
+            --func = function() State.transition("waveDissolve", States.extra.markovBullshit) end, 
 
             color1 = {142/255,249/255,243/255,1},
             color2 = {88/255,246/255,238/255,1},
@@ -298,6 +298,11 @@ function titleScreen:enter(from, resetItems, fadeIn)
     end
 
     self.metaballs = Metaballs()
+
+    self.logoCircles = {
+        UISquigleCircle("fill", 875, 476, 40, 2, 5, 3, {0,0,0,0.5}),
+        UISquigleCircle("fill", 1617, 476, 40, 2, 5, 3, {0,0,0,0.5}),
+    }
 end
 
 function titleScreen:resetBpmShit(newBpm)
@@ -498,11 +503,16 @@ function titleScreen:update(dt)
     if self.bpmHandler:wasBeatHit() then self:onBeatHit() end
    -- print(self.bpmHandler:wasBeatHit())
 
+   for i, Circle in ipairs(self.logoCircles) do
+        Circle.rotation = Circle.rotation+(self.logoCircleBeatSpeed or 0)*dt
+   end
+
 end
 
 function titleScreen:onBeatHit()
     -- logo shit
-    self.logoBeatSizeIncrease = 0.005
+    self.logoBeatSizeIncrease = (self.logoBeatSizeBool and 0.03) or 0.01
+    self.logoBeatSizeBool = (not self.logoBeatSizeBool)
     if self.logoBeatSizeIncrease then Timer.cancel(self.logoBeatSizeIncrease) end
     self.logoBeatTimer = Timer.tween(0.15, self, {logoBeatSizeIncrease = 0}, "out-quad")
 
@@ -511,12 +521,17 @@ function titleScreen:onBeatHit()
     self.UItrail.pixelsPerSecond = 1000
     if self.uiTrailTimer then Timer.cancel(self.uiTrailTimer) end
    -- print("uitrail", self.UItrail.pixelsPerSecond)
-    self.uiTrailTimer = Timer.tween(0.5, self.UItrail, {pixelsPerSecond = 50}, "out-quad")
+    self.uiTrailTimer = Timer.tween(0.35, self.UItrail, {pixelsPerSecond = 50}, "out-quad")
 
 
     -- layer wave shit 
     if self.layerWavesBeatTimer then Timer.cancel(self.layerWavesBeatTimer) end
     self.layerWavesBeatTimer = Timer.tween(1, self.layerWaves, {thatOneValue = self.layerWaves.thatOneValue + 1}, "out-quad")
+
+    --logo circle shit
+    if self.logoCircleBeatTimer then Timer.cancel(self.logoCircleBeatTimer) end
+    self.logoCircleBeatSpeed = 100
+    self.logoCircleBeatTimer = Timer.tween(0.5, self, {logoCircleBeatSpeed = 20}, "out-quad")
 end
 
 function titleScreen:updateBubbles(dt)
@@ -644,28 +659,37 @@ end
 
 function titleScreen:drawLogo()
 
+    love.graphics.push()
+    love.graphics.translate(baseScreenRatio.x/2, baseScreenRatio.y/2-350)
+    love.graphics.scale(1+(self.logoBeatSizeIncrease or 0),1+(self.logoBeatSizeIncrease or 0))
+    love.graphics.translate(-baseScreenRatio.x/2, -(baseScreenRatio.y/2-350))
+
+    love.graphics.stencil(function()
+        if self.logoCircles then   -- has to be in an if statement since we fucking use THIS function in prelaoder instead of just making preloader draw its own logo.
+            for i, Circle in ipairs(self.logoCircles) do
+                Circle:draw()
+            end 
+        end
+    end, "replace", 1)
+
+    love.graphics.setStencilTest("notequal",1)
 
 
     --logo fill
     local fullLogoFill = self.images["logo fill"].image
 
     local fullLogoFillSizeX, fullLogoFillSizeY, fullLogoFillX, fullLogoFillY = 0.3 + (self.logoBeatSizeIncrease or 0),0.3 + (self.logoBeatSizeIncrease or 0), baseScreenRatio.x/2, baseScreenRatio.y/2
+    local logoSize = 0.3
     ---@diagnostic disable-next-line: need-check-nil
     local fullLogoFillCenterX, fullLogoFillCenterY = fullLogoFill:getWidth()/2, fullLogoFill:getHeight()/2
 
     love.graphics.setShader(self.logoShader)
-    love.graphics.draw(fullLogoFill, baseScreenRatio.x/2, baseScreenRatio.y/2-350, 0, fullLogoFillSizeX, fullLogoFillSizeY, fullLogoFillCenterX, fullLogoFillCenterY)
+    love.graphics.draw(fullLogoFill, baseScreenRatio.x/2, baseScreenRatio.y/2-350, 0, logoSize, logoSize, fullLogoFillCenterX, fullLogoFillCenterY)
     love.graphics.setShader()
+    love.graphics.setStencilTest()
 
-        -- logo line shit
-    -- logo variables 
-    local fullLogoLine = self.images["logo line"].image
 
-    local fullLogoLineSizeX, fullLogoLineSizeY, fullLogoLineX, fullLogoLineY = 0.3 + (self.logoBeatSizeIncrease or 0),0.3 + (self.logoBeatSizeIncrease or 0), baseScreenRatio.x/2, baseScreenRatio.y/2
-    ---@diagnostic disable-next-line: need-check-nil
-    local fullLogoLineCenterX, fullLogoLineCenterY = fullLogoLine:getWidth()/2, fullLogoLine:getHeight()/2
-
-    love.graphics.draw(fullLogoLine, baseScreenRatio.x/2, baseScreenRatio.y/2-350, 0, fullLogoLineSizeX, fullLogoLineSizeY, fullLogoLineCenterX, fullLogoLineCenterY)
+    love.graphics.pop()
 
 end
 

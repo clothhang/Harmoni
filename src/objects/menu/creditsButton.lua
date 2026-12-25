@@ -1,8 +1,7 @@
 local menuCredtisButton = Class:extend("menuCredtisButton")
 
-function menuCredtisButton:new(parent, width, height, x, y, title)
-    self.parent, self.width, self.height, self.x, self.y, self.title = parent, width, height, x, y, title
-        print(self.height)
+function menuCredtisButton:new(parent, width, height, x, y, title, path)
+    self.parent, self.width, self.height, self.x, self.y, self.title, self.path = parent, width, height, x, y, title, path
 
 end
 
@@ -10,9 +9,7 @@ function menuCredtisButton:update(dt)
 end
 
 function menuCredtisButton:onClick()
-    print(self.height)
-    return {type = "credits"}
-
+    return {type = "credits", path = self.path}
 end
 
 function menuCredtisButton:draw()

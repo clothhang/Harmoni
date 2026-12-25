@@ -663,6 +663,7 @@ function titleScreen:drawLogo()
     local last = love.graphics.getCanvas()
     if self.logoCanvas then
         love.graphics.setCanvas({self.logoCanvas, stencil = true})
+        love.graphics.clear()
     end
     love.graphics.push()
     love.graphics.translate(baseScreenRatio.x/2, baseScreenRatio.y/2-350)

@@ -27,7 +27,12 @@ function songSelect:resetBpmShit(newBpm)
 end
 
 function songSelect:enter(prev, sSong, fuckkk)
-    selectedSong = hi or sSong
+    if type(sSong) == "string" then
+        self.requestedSongPath = sSong
+        selectedSong = 1
+    else
+        selectedSong = hi or sSong
+    end
     self.debug = true
 
     self.bpmHandler = require("modules.game.bpm")
@@ -250,6 +255,10 @@ end
 
         hoveredSong = baseScreenRatio.y / 2 - (selectedSong * (songButtonHeight + songButtonSpacing) - songButtonSpacing / 2)
     end
+
+    if self.requestedSongPath then
+        self:resolveRequestedSong()
+    end
 end
 
 function songSelect:setUpThoseLinesThatIHate(numberOfLines)
@@ -339,6 +348,10 @@ function songSelect:loadBanners()
                 button.color = {1, 1, 1}
             end
         end
+    end
+
+    if self.requestedSongPath then
+        self:resolveRequestedSong()
     end
 end
 
@@ -450,6 +463,31 @@ function songSelect:setupDifficultyList(path,color)
     
 end
 
+local function normalizeAudioPath(path)
+    if not path then return nil end
+    return tostring(path):gsub("\\", "/"):gsub("/+", "/"):gsub("^%./", ""):lower()
+end
+
+function songSelect:resolveRequestedSong()
+    if not self.requestedSongPath then return false end
+
+    local requestedPath = normalizeAudioPath(self.requestedSongPath)
+    for i, SongButton in ipairs(songButtons) do
+        local buttonPath = tostring(SongButton.path or "")
+        if buttonPath:sub(-1) ~= "/" then buttonPath = buttonPath .. "/" end
+
+        if normalizeAudioPath(buttonPath .. tostring(SongButton.audioFile or "")) == requestedPath then
+            selectedSong = i
+            self.currentPlayingSong = i
+            self.currentPlayingSongPath = self.requestedSongPath
+            self.requestedSongPath = nil
+            return true
+        end
+    end
+
+    return false
+end
+
 function songSelect:loadSongs()
     local addedSong = false
 
@@ -520,6 +558,10 @@ function songSelect:loadSongs()
             if selectedButton and SongButton == selectedButton then
                 selectedSong = i
             end
+        end
+
+        if self.requestedSongPath then
+            self:resolveRequestedSong()
         end
     end
 end
@@ -785,6 +827,12 @@ function songSelect:loadAudio(path)  -- this needs to be threaded but im stupid
     self.currentAudioVolume = 1
     self.previousAudioVolume = 1   
     self.currentPlayingSong = selectedSong
+    local playingButton = songButtons[selectedSong]
+    if playingButton then
+        local buttonPath = tostring(playingButton.path or "")
+        if buttonPath:sub(-1) ~= "/" then buttonPath = buttonPath .. "/" end
+        self.currentPlayingSongPath = buttonPath .. tostring(playingButton.audioFile or "")
+    end
     local audio
     
 

@@ -10,10 +10,7 @@ function UISquigleCircle:new(mode, x, y, radius, amplitude, frequency, lineThick
     self.lineThickness = lineThickness
     self.squishX, self.squishY = 0,0
     if color then
-        self.color = table.clone(color)
-    else
-        selfcolor = {1,1,1,1}
-    end
+        self.color = table.clone(color)    end
 
     self.rotation  = 0
 
